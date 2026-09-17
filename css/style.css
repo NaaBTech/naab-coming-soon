@@ -1,221 +1,30 @@
-/*
-	By MH11
-*/
-
-
-/* ---------- Fonts ---------- */
-
-/* arabic */
 @font-face {
 	font-family: 'Vazirmatn';
 	font-style: normal;
-	font-weight: 300;
+	font-weight: 100 900;
 	font-display: swap;
 	src: url('../fonts/Dxxo8j6PP2D_kU2muijlGMWWMmk.woff2') format('woff2');
 	unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC4, U+10EFC-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
 }
 
-/* latin-ext */
 @font-face {
 	font-family: 'Vazirmatn';
 	font-style: normal;
-	font-weight: 300;
+	font-weight: 100 900;
 	font-display: swap;
 	src: url('../fonts/Dxxo8j6PP2D_kU2muijlE8WWMmk.woff2') format('woff2');
 	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-/* latin */
 @font-face {
 	font-family: 'Vazirmatn';
 	font-style: normal;
-	font-weight: 300;
+	font-weight: 100 900;
 	font-display: swap;
 	src: url('../fonts/Dxxo8j6PP2D_kU2muijlHcWW.woff2') format('woff2');
 	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* arabic */
-@font-face {
-	font-family: 'Vazirmatn';
-	font-style: normal;
-	font-weight: 400;
-	font-display: swap;
-	src: url('../fonts/Dxxo8j6PP2D_kU2muijlGMWWMmk.woff2') format('woff2');
-	unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC4, U+10EFC-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
-}
-
-/* latin-ext */
-@font-face {
-	font-family: 'Vazirmatn';
-	font-style: normal;
-	font-weight: 400;
-	font-display: swap;
-	src: url('../fonts/Dxxo8j6PP2D_kU2muijlE8WWMmk.woff2') format('woff2');
-	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-/* latin */
-@font-face {
-	font-family: 'Vazirmatn';
-	font-style: normal;
-	font-weight: 400;
-	font-display: swap;
-	src: url('../fonts/Dxxo8j6PP2D_kU2muijlHcWW.woff2') format('woff2');
-	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-/* arabic */
-@font-face {
-	font-family: 'Vazirmatn';
-	font-style: normal;
-	font-weight: 500;
-	font-display: swap;
-	src: url('../fonts/Dxxo8j6PP2D_kU2muijlGMWWMmk.woff2') format('woff2');
-	unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC4, U+10EFC-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
-}
-
-/* latin-ext */
-@font-face {
-	font-family: 'Vazirmatn';
-	font-style: normal;
-	font-weight: 500;
-	font-display: swap;
-	src: url('../fonts/Dxxo8j6PP2D_kU2muijlE8WWMmk.woff2') format('woff2');
-	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-/* latin */
-@font-face {
-	font-family: 'Vazirmatn';
-	font-style: normal;
-	font-weight: 500;
-	font-display: swap;
-	src: url('../fonts/Dxxo8j6PP2D_kU2muijlHcWW.woff2') format('woff2');
-	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-/* arabic */
-@font-face {
-	font-family: 'Vazirmatn';
-	font-style: normal;
-	font-weight: 600;
-	font-display: swap;
-	src: url('../fonts/Dxxo8j6PP2D_kU2muijlGMWWMmk.woff2') format('woff2');
-	unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC4, U+10EFC-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
-}
-
-/* latin-ext */
-@font-face {
-	font-family: 'Vazirmatn';
-	font-style: normal;
-	font-weight: 600;
-	font-display: swap;
-	src: url('../fonts/Dxxo8j6PP2D_kU2muijlE8WWMmk.woff2') format('woff2');
-	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-/* latin */
-@font-face {
-	font-family: 'Vazirmatn';
-	font-style: normal;
-	font-weight: 600;
-	font-display: swap;
-	src: url('../fonts/Dxxo8j6PP2D_kU2muijlHcWW.woff2') format('woff2');
-	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-/* arabic */
-@font-face {
-	font-family: 'Vazirmatn';
-	font-style: normal;
-	font-weight: 700;
-	font-display: swap;
-	src: url('../fonts/Dxxo8j6PP2D_kU2muijlGMWWMmk.woff2') format('woff2');
-	unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC4, U+10EFC-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
-}
-
-/* latin-ext */
-@font-face {
-	font-family: 'Vazirmatn';
-	font-style: normal;
-	font-weight: 700;
-	font-display: swap;
-	src: url('../fonts/Dxxo8j6PP2D_kU2muijlE8WWMmk.woff2') format('woff2');
-	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-/* latin */
-@font-face {
-	font-family: 'Vazirmatn';
-	font-style: normal;
-	font-weight: 700;
-	font-display: swap;
-	src: url('../fonts/Dxxo8j6PP2D_kU2muijlHcWW.woff2') format('woff2');
-	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-/* arabic */
-@font-face {
-	font-family: 'Vazirmatn';
-	font-style: normal;
-	font-weight: 800;
-	font-display: swap;
-	src: url('../fonts/Dxxo8j6PP2D_kU2muijlGMWWMmk.woff2') format('woff2');
-	unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC4, U+10EFC-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
-}
-
-/* latin-ext */
-@font-face {
-	font-family: 'Vazirmatn';
-	font-style: normal;
-	font-weight: 800;
-	font-display: swap;
-	src: url('../fonts/Dxxo8j6PP2D_kU2muijlE8WWMmk.woff2') format('woff2');
-	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-/* latin */
-@font-face {
-	font-family: 'Vazirmatn';
-	font-style: normal;
-	font-weight: 800;
-	font-display: swap;
-	src: url('../fonts/Dxxo8j6PP2D_kU2muijlHcWW.woff2') format('woff2');
-	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-/* arabic */
-@font-face {
-	font-family: 'Vazirmatn';
-	font-style: normal;
-	font-weight: 900;
-	font-display: swap;
-	src: url('../fonts/Dxxo8j6PP2D_kU2muijlGMWWMmk.woff2') format('woff2');
-	unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC4, U+10EFC-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1;
-}
-
-/* latin-ext */
-@font-face {
-	font-family: 'Vazirmatn';
-	font-style: normal;
-	font-weight: 900;
-	font-display: swap;
-	src: url('../fonts/Dxxo8j6PP2D_kU2muijlE8WWMmk.woff2') format('woff2');
-	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-/* latin */
-@font-face {
-	font-family: 'Vazirmatn';
-	font-style: normal;
-	font-weight: 900;
-	font-display: swap;
-	src: url('../fonts/Dxxo8j6PP2D_kU2muijlHcWW.woff2') format('woff2');
-	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-/* ---------- Custom Properties ---------- */
 :root {
 	--bg-primary: #080d18;
 	--bg-deep: #03060d;
@@ -245,10 +54,7 @@
 
 	--z-particles: 1;
 	--z-content: 10;
-}
 
-/* ---------- Global Reset & Base ---------- */
-:root {
 	color-scheme: dark;
 }
 
@@ -265,6 +71,8 @@ html {
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	scroll-behavior: smooth;
+	scrollbar-width: thin;
+	scrollbar-color: var(--brand-blue) var(--bg-primary);
 }
 
 body {
@@ -272,7 +80,7 @@ body {
 	background-color: var(--bg-primary);
 	color: var(--text-primary);
 	line-height: 1.75;
-	min-height: 100vh;
+	min-height: 100dvh;
 	overflow-x: hidden;
 	direction: rtl;
 	position: relative;
@@ -283,15 +91,20 @@ body {
 	cursor: default;
 }
 
-a {
+a,
+a:hover {
 	text-decoration: none;
 	cursor: pointer;
 }
 
-a:hover,
 a:focus {
-	text-decoration: none;
 	outline: none;
+}
+
+a:focus-visible {
+	outline: 1px solid var(--brand-cyan);
+	outline-offset: 2px;
+	border-radius: var(--radius-sm);
 }
 
 ::-moz-selection {
@@ -326,11 +139,13 @@ ol {
 	list-style: none;
 }
 
-img {
+.logo-mark {
 	pointer-events: none;
+	-webkit-user-drag: none;
+	user-select: none;
+	-webkit-user-select: none;
 }
 
-/* ---------- Particles Container ---------- */
 #particles-js {
 	position: fixed;
 	top: 0;
@@ -339,10 +154,8 @@ img {
 	height: 100%;
 	z-index: var(--z-particles);
 	pointer-events: none;
-	/* Allow mouse events to pass to overlay */
 }
 
-/* ---------- Vignette Effect ---------- */
 .vignette {
 	position: fixed;
 	inset: 0;
@@ -351,7 +164,6 @@ img {
 	pointer-events: none;
 }
 
-/* ---------- Overlay & Centering ---------- */
 .overlay {
 	position: relative;
 	z-index: var(--z-content);
@@ -363,7 +175,7 @@ img {
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	min-height: 100vh;
+	min-height: 100dvh;
 	text-align: center;
 }
 
@@ -376,7 +188,6 @@ img {
 	width: 100%;
 }
 
-/* ---------- Typography ---------- */
 h1,
 h2,
 h3,
@@ -385,7 +196,6 @@ p {
 	line-height: 1.5;
 }
 
-/* ---------- Entrance Animations ---------- */
 @keyframes fadeInUp {
 	from {
 		opacity: 0;
@@ -401,7 +211,6 @@ p {
 .fade-in-up {
 	animation: fadeInUp 0.7s ease-out forwards;
 	opacity: 0;
-	/* start hidden, animation fills */
 }
 
 .delay-1 {
@@ -424,7 +233,6 @@ p {
 	animation-delay: 0.95s;
 }
 
-/* ---------- Logo Section ---------- */
 .logo-section {
 	display: flex;
 	align-items: center;
@@ -472,22 +280,22 @@ p {
 	margin-top: -2px;
 }
 
-/* ---------- Typewriter ---------- */
 .typewriter-wrapper {
 	min-height: 3.5rem;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	margin-bottom: 0.5rem;
+	margin-bottom: 1rem;
 }
 
 .typewriter-heading {
 	font-size: clamp(1.8rem, 5vw, 2.6rem);
 	font-weight: 800;
-	color: white;
+	color: var(--text-primary);
 	display: inline-flex;
 	align-items: baseline;
 	line-height: 1.4;
+	text-wrap: balance;
 }
 
 #typewriter-text {
@@ -514,7 +322,6 @@ p {
 	}
 }
 
-/* ---------- Sub-text ---------- */
 .sub-text {
 	font-size: 1.1rem;
 	font-weight: 400;
@@ -522,19 +329,25 @@ p {
 	max-width: 610px;
 	margin: 0 auto;
 	line-height: 2;
+	text-wrap: pretty;
+}
+
+.noscript-note {
+	margin-top: 1rem;
+	font-size: 0.85rem;
+	color: var(--text-muted);
 }
 
 .hide-mobile {
 	display: inline;
 }
 
-/* ---------- Social Navigation ---------- */
 .social-nav {
 	display: flex;
 	gap: 1.8rem;
 	justify-content: center;
 	align-items: center;
-	margin: 0.8rem 0 0.5rem;
+	margin: 1rem 0 0.5rem;
 }
 
 .social-link {
@@ -565,7 +378,7 @@ p {
 	border-color: var(--brand-blue);
 	color: var(--brand-blue);
 	transform: translateY(-4px);
-	box-shadow: 0 0 20px rgba(34, 211, 238, 0.4), 0 0 40px rgba(59, 130, 246, 0.15);
+	box-shadow: 0 0 20px rgba(59, 130, 246, 0.4), 0 0 40px rgba(59, 130, 246, 0.15);
 }
 
 .social-link:hover svg {
@@ -576,7 +389,6 @@ p {
 	transform: translateY(0);
 }
 
-/* ---------- Footer ---------- */
 .footer {
 	margin-top: auto;
 	padding-top: 1.5rem;
@@ -590,7 +402,6 @@ p {
 	gap: 0.4rem;
 	justify-content: center;
 	align-items: center;
-	white-space: nowrap;
 }
 
 .company-name {
@@ -603,7 +414,6 @@ p {
 	margin: 0 0.3rem;
 }
 
-/* ---------- Responsive Design ---------- */
 @media (max-width: 768px) {
 	.content-wrapper {
 		gap: 2rem;
@@ -678,5 +488,29 @@ p {
 	.copyright {
 		font-size: 0.8rem;
 		gap: 0.2rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	.fade-in-up {
+		animation: none;
+		opacity: 1;
+	}
+
+	.cursor {
+		animation: none;
+	}
+
+	.social-link,
+	.social-link svg {
+		transition: none;
+	}
+
+	.social-link:hover {
+		transform: none;
 	}
 }

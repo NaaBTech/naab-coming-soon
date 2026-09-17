@@ -160,3 +160,55 @@ RewriteBase /
 	RewriteCond %{REQUEST_METHOD} ^(connect|debug|move|trace|track) [NC]
 	RewriteRule .* - [F]
 </IfModule>
+
+# ---------- NaaB Tech: Basics ----------
+DirectoryIndex index.html
+AddDefaultCharset UTF-8
+
+# ---------- NaaB Tech: Force HTTPS (skipped for localhost) ----------
+<IfModule mod_rewrite.c>
+	RewriteCond %{HTTPS} off
+	RewriteCond %{HTTP_HOST} !^localhost [NC]
+	RewriteCond %{HTTP_HOST} !^127\.0\.0\.1 [NC]
+	RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# ---------- NaaB Tech: Security Headers ----------
+<IfModule mod_headers.c>
+	Header always set X-Content-Type-Options "nosniff"
+	Header always set X-Frame-Options "SAMEORIGIN"
+	Header always set Referrer-Policy "strict-origin-when-cross-origin"
+	Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+	Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+	Header always set X-Robots-Tag "noindex, follow"
+</IfModule>
+
+# ---------- NaaB Tech: Compression ----------
+<IfModule mod_deflate.c>
+	AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/manifest+json image/svg+xml
+</IfModule>
+
+# ---------- NaaB Tech: Browser Caching ----------
+<IfModule mod_expires.c>
+	ExpiresActive On
+	ExpiresByType text/html "access plus 0 seconds"
+	ExpiresByType text/css "access plus 1 day"
+	ExpiresByType text/javascript "access plus 1 day"
+	ExpiresByType application/javascript "access plus 1 day"
+	ExpiresByType application/manifest+json "access plus 1 day"
+	ExpiresByType image/png "access plus 1 week"
+	ExpiresByType image/x-icon "access plus 1 week"
+	ExpiresByType image/vnd.microsoft.icon "access plus 1 week"
+	ExpiresByType font/woff2 "access plus 1 year"
+	ExpiresDefault "access plus 1 day"
+</IfModule>
+
+<IfModule mod_headers.c>
+	<FilesMatch "\.html?$">
+		Header set Cache-Control "no-store, no-cache, must-revalidate"
+	</FilesMatch>
+	<FilesMatch "\.woff2$">
+		Header set Cache-Control "public, immutable, max-age=31536000"
+	</FilesMatch>
+</IfModule>

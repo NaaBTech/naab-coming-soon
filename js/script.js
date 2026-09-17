@@ -1,16 +1,25 @@
-/*
-	By MH11
-*/
+(function() {
+	'use strict';
 
-console.dir('MH11');
+	var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-document.addEventListener('DOMContentLoaded', () => {
-	// ========== 1. Particles.js Configuration ==========
-	if (typeof particlesJS !== 'undefined') {
+	document.addEventListener('DOMContentLoaded', function() {
+		initParticles();
+		initTypewriter();
+		setCurrentYear();
+	});
+
+	function initParticles() {
+		if (prefersReducedMotion || typeof particlesJS === 'undefined') {
+			return;
+		}
+
+		var isSmallScreen = window.matchMedia('(max-width: 768px)').matches;
+
 		particlesJS('particles-js', {
 			particles: {
 				number: {
-					value: 70,
+					value: isSmallScreen ? 35 : 70,
 					density: {
 						enable: true,
 						value_area: 900
@@ -69,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
 				}
 			},
 			interactivity: {
-				detect_on: 'canvas',
+				detect_on: 'window',
 				events: {
 					onhover: {
 						enable: true,
@@ -95,71 +104,49 @@ document.addEventListener('DOMContentLoaded', () => {
 			},
 			retina_detect: true
 		});
-
-		// Make particles div click-through for better UX (already pointer-events: none in CSS, but canvas itself needs pointer events)
-		const canvas = document.querySelector('#particles-js canvas');
-		if (canvas) {
-			canvas.style.pointerEvents = 'auto'; // enable mouse interaction on canvas only
-		}
 	}
 
-	// ========== 2. Typewriter Effect ==========
-	const textElement = document.getElementById('typewriter-text');
-	const fullText = 'سایت در حال ساخت است، به زودی بازمی‌گردیم...';
-	let index = 0;
-	const typingSpeed = 55; // milliseconds per character
-
-	function typeWriter() {
-		if (textElement && index < fullText.length) {
-			textElement.textContent += fullText.charAt(index);
-			index++;
-			setTimeout(typeWriter, typingSpeed);
+	function initTypewriter() {
+		var textElement = document.getElementById('typewriter-text');
+		if (!textElement) {
+			return;
 		}
-	}
 
-	// Start typing after a short delay to sync with entrance animation
-	if (textElement) {
-		textElement.textContent = ''; // Clear placeholder
+		var fullText = textElement.textContent;
+		if (!fullText) {
+			return;
+		}
+
+		if (prefersReducedMotion) {
+			return;
+		}
+
+		var typingSpeed = 55;
+		var index = 0;
+		textElement.textContent = '';
+
+		function typeWriter() {
+			if (index < fullText.length) {
+				textElement.textContent += fullText.charAt(index);
+				index++;
+				setTimeout(typeWriter, typingSpeed);
+			}
+		}
+
 		setTimeout(typeWriter, 600);
 	}
 
-	// ========== 3. Set Current Year in Footer ==========
-	/*const yearSpan = document.getElementById('current-year');
-	if (yearSpan) {
-	    yearSpan.textContent = new Date().getFullYear();
-	}*/
+	function setCurrentYear() {
+		var yearSpan = document.getElementById('current-year');
+		if (!yearSpan) {
+			return;
+		}
 
-	// ========== 4. Smooth Entrance Animation for Elements with .fade-in-up ==========
-	// The CSS already handles the animation via classes and delays.
-	// To ensure they trigger after load, we could toggle a class, but the current setup works with animation-fill-mode: forwards.
-	// For extra control, we'll ensure no race conditions by re-triggering if needed.
-	const animatedElements = document.querySelectorAll('.fade-in-up');
-	// They start with opacity:0 and animation defined; nothing more needed.
-	// In case of font load delay, we could re-animate, but it's fine.
-
-	// ========== 5. Optional: RTL friendly adjustments for particle canvas ==========
-	// Nothing needed, CSS handles direction.
-});
-
-document.oncontextmenu = function() {
-	return false;
-};
-
-document.addEventListener('keydown', function(event) {
-	if (event.keyCode === 123) { // F12
-		event.preventDefault();
-		return false;
-	} else if (event.ctrlKey && event.shiftKey && event.keyCode === 73) { // Ctrl+Shift+I
-		event.preventDefault();
-		return false;
-	} else if (event.ctrlKey && event.shiftKey && event.keyCode === 67) { // Ctrl+Shift+C
-		event.preventDefault();
-		return false;
-	} else if (event.ctrlKey && event.shiftKey && event.keyCode === 81) { // Ctrl+Shift+Q
-		event.preventDefault();
-		return false;
-	} else if (event.ctrlKey && event.keyCode === 85) { // Ctrl+U
-		event.preventDefault();
-		return false;
+		try {
+			yearSpan.textContent = new Intl.DateTimeFormat('fa-IR', {
+				year: 'numeric'
+			}).format(new Date());
+		} catch (err) {
+		}
 	}
-});
+})();
