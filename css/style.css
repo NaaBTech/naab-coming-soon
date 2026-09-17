@@ -562,8 +562,8 @@ p {
 
 .social-link:hover {
 	background: var(--surface-hover);
-	border-color: var(--brand-cyan);
-	color: var(--brand-cyan);
+	border-color: var(--brand-blue);
+	color: var(--brand-blue);
 	transform: translateY(-4px);
 	box-shadow: 0 0 20px rgba(34, 211, 238, 0.4), 0 0 40px rgba(59, 130, 246, 0.15);
 }
@@ -599,7 +599,7 @@ p {
 }
 
 .separator {
-	color: var(--brand-cyan);
+	color: var(--brand-blue);
 	margin: 0 0.3rem;
 }
 
