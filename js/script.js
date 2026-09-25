@@ -1,3 +1,7 @@
+/*
+	By MH11
+*/
+
 (function() {
 	'use strict';
 
@@ -19,7 +23,7 @@
 		particlesJS('particles-js', {
 			particles: {
 				number: {
-					value: isSmallScreen ? 35 : 70,
+					value: isSmallScreen ? 40 : 70,
 					density: {
 						enable: true,
 						value_area: 900
@@ -86,7 +90,7 @@
 					},
 					onclick: {
 						enable: true,
-						mode: 'push'
+						mode: 'grab'
 					},
 					resize: true
 				},
