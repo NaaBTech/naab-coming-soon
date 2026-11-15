@@ -1,0 +1,52 @@
+name: Static site checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+# The workflow only reads the repository. It needs no write access and no
+# secrets.
+permissions:
+  contents: read
+
+concurrency:
+  group: static-site-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5
+        with:
+          # Nothing in this workflow pushes, commits, or talks to the API, so
+          # the token does not need to be persisted in the local git config.
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.13'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: '22'
+
+      - name: Check the internal links
+        # Every link that points inside the repository has to resolve to a
+        # file. External links are not checked, so the run does not depend on
+        # the network.
+        run: python scripts/check_internal_links.py .
+
+      - name: Check the HTML
+        # html-validate is pinned to one version. The site has no Node
+        # dependency tree of its own, so the tool is not added to a
+        # package.json. The rules that are enforced are the structural ones;
+        # the style preferences of the recommended preset are not.
+        run: npx --yes html-validate@9.7.1 "**/*.html"
