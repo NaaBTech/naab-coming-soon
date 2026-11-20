@@ -1,0 +1,13 @@
+# Normalize text files to LF across checkouts.
+* text=auto eol=lf
+
+# Binary media and font files.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff2 binary
+*.woff binary
+*.ttf binary
+*.eot binary
