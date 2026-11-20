@@ -1,7 +1,7 @@
 # NaaB Tech — Coming Soon Webpage
 
 [![Static site checks](https://github.com/naabtech/comingsoon-webpage/actions/workflows/static-site-checks.yml/badge.svg?branch=main)](https://github.com/naabtech/comingsoon-webpage/actions/workflows/static-site-checks.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL_3.0-blue.svg)](LICENSE)
 
 The official landing and coming soon webpage for [NaaB Tech](https://naabtech.ir).
 
@@ -34,4 +34,4 @@ This project follows the organization-wide standards defined in [NaaBTech/.githu
 
 ## License
 
-This project is licensed under the Apache License 2.0. See [LICENSE](LICENSE) for details.
+This project is licensed under the GNU Affero General Public License v3.0 (GNU AGPLv3). See [LICENSE](LICENSE) for details.
