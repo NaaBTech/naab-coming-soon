@@ -63,8 +63,13 @@ def resolve(target, source, root):
         candidate = os.path.join(root, path.lstrip("/"))
     else:
         candidate = os.path.join(os.path.dirname(source), path)
+    norm_root = os.path.normpath(root)
     candidate = os.path.normpath(candidate)
-    if not candidate.startswith(os.path.normpath(root)):
+    try:
+        inside_root = os.path.commonpath([norm_root, candidate]) == norm_root
+    except ValueError:
+        inside_root = False
+    if not inside_root:
         return SKIP
     if os.path.isdir(candidate):
         index = os.path.join(candidate, "index.html")

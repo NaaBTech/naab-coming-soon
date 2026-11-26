@@ -1,0 +1,8 @@
+.fade-in-up {
+	opacity: 1 !important;
+	animation: none !important;
+}
+
+.cursor {
+	display: none !important;
+}

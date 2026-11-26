@@ -89,8 +89,7 @@
 						mode: 'grab'
 					},
 					onclick: {
-						enable: true,
-						mode: 'grab'
+						enable: false
 					},
 					resize: true
 				},
@@ -125,6 +124,12 @@
 			return;
 		}
 
+		var heading = textElement.closest('.typewriter-heading');
+		if (heading) {
+			heading.setAttribute('aria-label', fullText);
+		}
+		textElement.setAttribute('aria-hidden', 'true');
+
 		var typingSpeed = 55;
 		var index = 0;
 		textElement.textContent = '';
@@ -147,10 +152,11 @@
 		}
 
 		try {
-			yearSpan.textContent = new Intl.DateTimeFormat('fa-IR', {
+			yearSpan.textContent = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
 				year: 'numeric'
 			}).format(new Date());
 		} catch (err) {
+			/* Keep static fallback year when Intl is unavailable. */
 		}
 	}
 })();
