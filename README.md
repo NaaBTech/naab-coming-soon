@@ -1,6 +1,6 @@
 # NaaB Tech — Coming Soon Webpage
 
-[![Static site checks](https://github.com/naabtech/comingsoon-webpage/actions/workflows/static-site-checks.yml/badge.svg?branch=main)](https://github.com/naabtech/comingsoon-webpage/actions/workflows/static-site-checks.yml)
+[![Static site checks](https://github.com/NaaBTech/naab-coming-soon/actions/workflows/static-site-checks.yml/badge.svg?branch=main)](https://github.com/NaaBTech/naab-coming-soon/actions/workflows/static-site-checks.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL_3.0-blue.svg)](LICENSE)
 
 The official landing and coming soon webpage for [NaaB Tech](https://naabtech.ir).
