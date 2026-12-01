@@ -85,7 +85,7 @@ def main():
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [
             name for name in dirnames
-            if name not in (".git", "node_modules", "__pycache__")
+            if name not in (".git", "dist", "node_modules", "__pycache__")
         ]
         for name in sorted(filenames):
             if not name.endswith(".html"):

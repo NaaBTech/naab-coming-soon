@@ -1,5 +1,16 @@
 
 
+# Build / host distribution output
+dist/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
 # Environment files and local credentials. The committed .env holds safe
 # defaults and the committed .env.example is a template; everything else
 # carries local values and is never committed.

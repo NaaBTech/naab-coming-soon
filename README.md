@@ -1,36 +1,49 @@
-# NaaB Tech — Coming Soon Webpage
+# NaaB Tech — Coming Soon
 
 [![Static site checks](https://github.com/NaaBTech/naab-coming-soon/actions/workflows/static-site-checks.yml/badge.svg?branch=main)](https://github.com/NaaBTech/naab-coming-soon/actions/workflows/static-site-checks.yml)
+[![Security](https://github.com/NaaBTech/naab-coming-soon/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/NaaBTech/naab-coming-soon/actions/workflows/security.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL_3.0-blue.svg)](LICENSE)
 
-The official landing and coming soon webpage for [NaaB Tech](https://naabtech.ir).
+The official landing and coming soon page for [NaaB Tech](https://naabtech.ir).
 
 ## Overview
 
-This repository hosts the static landing page for NaaB Tech before the full corporate portal release. It features a lightweight, accessible, and fast presentation of the organization's core focus areas and official contact channels.
+This repository hosts the static coming soon page for NaaB Tech prior to the full corporate portal release. It provides a lightweight, accessible, RTL-ready presentation with official social channels and Apache security hardening.
 
 ## Tech Stack
 
-- **HTML5 & CSS3**: Responsive styling, custom typography, and accessible markup.
-- **Vanilla JavaScript**: Lightweight particle network animation (`particles.min.js`) and interaction logic.
-- **Apache Web Server**: Custom `.htaccess` configuration with security headers and caching rules.
+- **HTML5 & CSS3**: Responsive layout, local `Vazirmatn` WOFF2 typography, reduced-motion support, and `<noscript>` fallback.
+- **Vanilla JavaScript**: Lightweight particle network animation (`particles.min.js`), accessible typewriter effect, and Persian Solar Hijri copyright year.
+- **Apache Web Server**: `.htaccess` configuration with 8G Firewall rules, HTTPS redirect, CSP, HSTS, compression, and asset caching.
+
+## Deployment
+
+No build step is required. Upload only the static web assets to your Apache document root:
+
+- `index.html`, `.htaccess`, `robots.txt`, `site.webmanifest`
+- `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`, `android-chrome-192x192.png`, `android-chrome-512x512.png`, `android-chrome-maskable-512x512.png`
+- `css/`, `fonts/`, `img/`, `js/`
+
+Do not upload repository-only files (`.github/`, `scripts/`, `README.md`, `LICENSE`, or tool configs).
 
 ## Local Validation
 
-Before pushing changes, run the validation scripts:
+Before pushing changes, run the validation checks:
 
 ```bash
 python scripts/check_internal_links.py .
 npx --yes html-validate@9.7.1 "**/*.html"
+npx --yes markdownlint-cli@0.50.1 "**/*.md"
 ```
 
 ## Governance
 
-This project follows the organization-wide standards defined in [NaaBTech/.github](https://github.com/NaaBTech/.github):
+This project inherits the organization-wide community health defaults from [NaaBTech/.github](https://github.com/NaaBTech/.github):
 
 - [Code of Conduct](https://github.com/NaaBTech/.github/blob/main/CODE_OF_CONDUCT.md)
 - [Contributing Guidelines](https://github.com/NaaBTech/.github/blob/main/CONTRIBUTING.md)
 - [Security Policy](https://github.com/NaaBTech/.github/blob/main/SECURITY.md)
+- [Support](https://github.com/NaaBTech/.github/blob/main/SUPPORT.md)
 
 ## License
 
