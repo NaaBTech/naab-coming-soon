@@ -13,6 +13,10 @@ The official landing and coming soon page for [NaaB Tech](https://naabtech.ir).
 
 This repository hosts the static coming soon page for NaaB Tech prior to the full corporate portal release. It provides a lightweight, accessible, RTL-ready presentation with official social channels and Apache security hardening.
 
+## Preview
+
+![NaaB Tech coming soon page preview](docs/preview.png)
+
 ## Tech Stack
 
 - **HTML5 & CSS3**: Responsive layout, local `Vazirmatn` WOFF2 typography, reduced-motion support, and `<noscript>` fallback.
@@ -27,7 +31,7 @@ No build step is required. Upload only the static web assets to your Apache docu
 - `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`, `android-chrome-192x192.png`, `android-chrome-512x512.png`, `android-chrome-maskable-512x512.png`
 - `css/`, `fonts/`, `img/`, `js/`
 
-Do not upload repository-only files (`.github/`, `scripts/`, `README.md`, `LICENSE`, or tool configs).
+Do not upload repository-only files (`.github/`, `docs/`, `scripts/`, `README.md`, `LICENSE`, or tool configs).
 
 ## Local Validation
 
