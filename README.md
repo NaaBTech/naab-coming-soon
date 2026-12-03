@@ -2,6 +2,9 @@
 
 [![Static site checks](https://github.com/NaaBTech/naab-coming-soon/actions/workflows/static-site-checks.yml/badge.svg?branch=main)](https://github.com/NaaBTech/naab-coming-soon/actions/workflows/static-site-checks.yml)
 [![Security](https://github.com/NaaBTech/naab-coming-soon/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/NaaBTech/naab-coming-soon/actions/workflows/security.yml)
+[![Documentation lint](https://github.com/NaaBTech/naab-coming-soon/actions/workflows/docs-lint.yml/badge.svg?branch=main)](https://github.com/NaaBTech/naab-coming-soon/actions/workflows/docs-lint.yml)
+[![CodeQL](https://github.com/NaaBTech/naab-coming-soon/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/NaaBTech/naab-coming-soon/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/NaaBTech/naab-coming-soon/badge)](https://scorecard.dev/viewer/?uri=github.com/NaaBTech/naab-coming-soon)
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL_3.0-blue.svg)](LICENSE)
 
 The official landing and coming soon page for [NaaB Tech](https://naabtech.ir).
