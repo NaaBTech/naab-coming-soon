@@ -1,0 +1,17 @@
+extends: default
+
+# Paths that are never linted.
+ignore: |
+  node_modules/
+  dist/
+  .git/
+
+rules:
+  line-length:
+    max: 200
+    allow-non-breakable-words: true
+    allow-non-breakable-inline-mappings: true
+  document-start:
+    present: false
+  truthy:
+    check-keys: false
