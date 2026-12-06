@@ -1,8 +1,10 @@
 # 8G:[CORE]
 ServerSignature Off
 Options -Indexes
-RewriteEngine On
-RewriteBase /
+<IfModule mod_rewrite.c>
+	RewriteEngine On
+	RewriteBase /
+</IfModule>
 
 # 8G:[QUERY STRING]
 <IfModule mod_rewrite.c>
@@ -165,9 +167,20 @@ RewriteBase /
 DirectoryIndex index.html
 AddDefaultCharset UTF-8
 
-# ---------- NaaB Tech: Force HTTPS (skipped for localhost) ----------
+<IfModule mod_mime.c>
+	AddType application/manifest+json .webmanifest
+	AddType font/woff2 .woff2
+</IfModule>
+
+# ---------- NaaB Tech: Block Hidden Files (except .well-known) ----------
+<IfModule mod_rewrite.c>
+	RewriteRule (^|/)\.(?!well-known/) - [F,NC]
+</IfModule>
+
+# ---------- NaaB Tech: Force HTTPS (skipped for localhost & TLS-terminating proxies) ----------
 <IfModule mod_rewrite.c>
 	RewriteCond %{HTTPS} off
+	RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
 	RewriteCond %{HTTP_HOST} !^localhost [NC]
 	RewriteCond %{HTTP_HOST} !^127\.0\.0\.1 [NC]
 	RewriteCond %{HTTP_HOST} !^\[::1\] [NC]
@@ -178,6 +191,8 @@ AddDefaultCharset UTF-8
 <IfModule mod_headers.c>
 	Header always set X-Content-Type-Options "nosniff"
 	Header always set X-Frame-Options "SAMEORIGIN"
+	Header always set X-Permitted-Cross-Domain-Policies "none"
+	Header always set Cross-Origin-Opener-Policy "same-origin"
 	Header always set Referrer-Policy "strict-origin-when-cross-origin"
 	Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 	Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"

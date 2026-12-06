@@ -40,7 +40,7 @@
 
 	--text-primary: #f1f5f9;
 	--text-secondary: #94a3b8;
-	--text-muted: #64748b;
+	--text-muted: #7c8da6;
 
 	--font-main: 'Vazirmatn', -apple-system, BlinkMacSystemFont, sans-serif;
 
@@ -95,7 +95,7 @@ a:hover {
 	cursor: pointer;
 }
 
-a:focus {
+a:focus:not(:focus-visible) {
 	outline: none;
 }
 
@@ -271,6 +271,7 @@ p {
 }
 
 .typewriter-wrapper {
+	width: 100%;
 	min-height: 3.7rem;
 	display: flex;
 	align-items: center;
@@ -283,8 +284,32 @@ p {
 	font-weight: 800;
 	color: var(--text-primary);
 	display: block;
+	width: 100%;
 	line-height: 1.4;
 	text-wrap: balance;
+}
+
+.typewriter-heading.is-typewriter {
+	display: grid;
+	align-items: start;
+	justify-items: center;
+}
+
+.typewriter-sizer,
+.typewriter-live {
+	grid-area: 1 / 1;
+	max-width: 100%;
+}
+
+.typewriter-sizer {
+	visibility: hidden;
+	pointer-events: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+.typewriter-heading.is-typing .typewriter-live {
+	text-wrap: wrap;
 }
 
 #typewriter-text {
@@ -296,7 +321,7 @@ p {
 	display: inline-block;
 	font-weight: 300;
 	color: var(--brand-cyan);
-	margin-right: 2px;
+	margin-inline-start: 2px;
 	animation: blink 1s infinite;
 }
 
@@ -352,7 +377,7 @@ p {
 	-webkit-backdrop-filter: blur(10px);
 	border: 1px solid rgba(59, 130, 246, 0.15);
 	color: var(--text-secondary);
-	transition: all var(--transition-smooth);
+	transition: transform var(--transition-smooth), background-color var(--transition-smooth), border-color var(--transition-smooth), color var(--transition-smooth), box-shadow var(--transition-smooth);
 	position: relative;
 }
 
@@ -524,5 +549,17 @@ p {
 
 	.social-link:hover {
 		transform: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.brand-name {
+		background: none;
+		-webkit-text-fill-color: currentColor;
+		color: CanvasText;
+	}
+
+	.social-link {
+		border: 1px solid ButtonText;
 	}
 }
