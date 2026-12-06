@@ -53,7 +53,7 @@ def collect_targets(document):
 
 def resolve(target, source, root):
     """Return SKIP, OK or BROKEN for one target."""
-    parts = urlsplit(target)
+    parts = urlsplit(target.strip())
     if parts.scheme in SKIP_SCHEMES:
         return SKIP
     path = unquote(parts.path)
@@ -70,7 +70,7 @@ def resolve(target, source, root):
     except ValueError:
         inside_root = False
     if not inside_root:
-        return SKIP
+        return BROKEN
     if os.path.isdir(candidate):
         index = os.path.join(candidate, "index.html")
         return OK if os.path.isfile(index) else BROKEN

@@ -99,13 +99,28 @@
 						line_linked: {
 							opacity: 0.4
 						}
-					},
-					push: {
-						particles_nb: 3
 					}
 				}
 			},
 			retina_detect: true
+		});
+
+		document.addEventListener('visibilitychange', function() {
+			if (!window.pJSDom || !window.pJSDom[0] || !window.pJSDom[0].pJS) {
+				return;
+			}
+			var pJS = window.pJSDom[0].pJS;
+			if (document.hidden) {
+				pJS.particles.move.enable = false;
+				if (typeof window.cancelRequestAnimFrame === 'function') {
+					window.cancelRequestAnimFrame(pJS.fn.drawAnimFrame);
+				}
+			} else if (!pJS.particles.move.enable) {
+				pJS.particles.move.enable = true;
+				if (pJS.fn && pJS.fn.vendors && typeof pJS.fn.vendors.draw === 'function') {
+					pJS.fn.vendors.draw();
+				}
+			}
 		});
 	}
 
@@ -116,29 +131,50 @@
 		}
 
 		var fullText = textElement.textContent;
-		if (!fullText) {
-			return;
-		}
-
-		if (prefersReducedMotion) {
+		if (!fullText || prefersReducedMotion) {
 			return;
 		}
 
 		var heading = textElement.closest('.typewriter-heading');
 		if (heading) {
 			heading.setAttribute('aria-label', fullText);
-		}
-		textElement.setAttribute('aria-hidden', 'true');
+			var cursor = heading.querySelector('.cursor');
+			var sizer = document.createElement('span');
+			sizer.className = 'typewriter-sizer';
+			sizer.setAttribute('aria-hidden', 'true');
+			sizer.textContent = fullText;
+			if (cursor) {
+				sizer.appendChild(cursor.cloneNode(true));
+			}
 
+			var live = document.createElement('span');
+			live.className = 'typewriter-live';
+			live.setAttribute('aria-hidden', 'true');
+			live.appendChild(textElement);
+			if (cursor) {
+				live.appendChild(cursor);
+			}
+
+			heading.textContent = '';
+			heading.appendChild(sizer);
+			heading.appendChild(live);
+			heading.classList.add('is-typewriter', 'is-typing');
+		} else {
+			textElement.setAttribute('aria-hidden', 'true');
+		}
+
+		var chars = Array.from(fullText);
 		var typingSpeed = 55;
 		var index = 0;
 		textElement.textContent = '';
 
 		function typeWriter() {
-			if (index < fullText.length) {
-				textElement.textContent += fullText.charAt(index);
+			if (index < chars.length) {
+				textElement.textContent += chars[index];
 				index++;
 				setTimeout(typeWriter, typingSpeed);
+			} else if (heading) {
+				heading.classList.remove('is-typing');
 			}
 		}
 
@@ -152,9 +188,19 @@
 		}
 
 		try {
-			yearSpan.textContent = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+			var formatter = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
 				year: 'numeric'
-			}).format(new Date());
+			});
+			if (formatter.resolvedOptions().calendar !== 'persian') {
+				return;
+			}
+			var parts = formatter.formatToParts(new Date());
+			for (var i = 0; i < parts.length; i++) {
+				if (parts[i].type === 'year' && parts[i].value) {
+					yearSpan.textContent = parts[i].value;
+					return;
+				}
+			}
 		} catch (err) {
 			/* Keep static fallback year when Intl is unavailable. */
 		}
