@@ -5,20 +5,56 @@
 (function() {
 	'use strict';
 
-	var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	var motionQuery = typeof window.matchMedia === 'function'
+		? window.matchMedia('(prefers-reduced-motion: reduce)')
+		: null;
+	var prefersReducedMotion = Boolean(motionQuery && motionQuery.matches);
+
+	// Filled in by the initializers below; null while an effect is not running.
+	var particlesSync = null;
+	var typewriterFinish = null;
 
 	document.addEventListener('DOMContentLoaded', function() {
-		initParticles();
-		initTypewriter();
-		setCurrentYear();
+		initSafely(initParticles);
+		initSafely(initTypewriter);
+		initSafely(setCurrentYear);
 	});
 
+	// One failing effect must not block the others.
+	function initSafely(init) {
+		try {
+			init();
+		} catch (err) {
+			/* Keep the page usable without this effect. */
+		}
+	}
+
+	function handleMotionChange(event) {
+		prefersReducedMotion = event.matches;
+		if (particlesSync) {
+			particlesSync();
+		} else if (!event.matches && document.readyState !== 'loading') {
+			initSafely(initParticles);
+		}
+		if (event.matches && typewriterFinish) {
+			typewriterFinish();
+		}
+	}
+
+	if (motionQuery) {
+		if (typeof motionQuery.addEventListener === 'function') {
+			motionQuery.addEventListener('change', handleMotionChange);
+		} else if (typeof motionQuery.addListener === 'function') {
+			motionQuery.addListener(handleMotionChange);
+		}
+	}
+
 	function initParticles() {
-		if (prefersReducedMotion || typeof particlesJS === 'undefined') {
+		if (prefersReducedMotion || typeof particlesJS === 'undefined' || !document.getElementById('particles-js')) {
 			return;
 		}
 
-		var isSmallScreen = window.matchMedia('(max-width: 768px)').matches;
+		var isSmallScreen = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 768px)').matches;
 
 		particlesJS('particles-js', {
 			particles: {
@@ -105,23 +141,28 @@
 			retina_detect: true
 		});
 
-		document.addEventListener('visibilitychange', function() {
+		function syncParticlesVisibility() {
 			if (!window.pJSDom || !window.pJSDom[0] || !window.pJSDom[0].pJS) {
 				return;
 			}
 			var pJS = window.pJSDom[0].pJS;
-			if (document.hidden) {
+			var shouldRun = !document.hidden && !prefersReducedMotion;
+			if (!shouldRun && pJS.particles.move.enable) {
 				pJS.particles.move.enable = false;
 				if (typeof window.cancelRequestAnimFrame === 'function') {
 					window.cancelRequestAnimFrame(pJS.fn.drawAnimFrame);
 				}
-			} else if (!pJS.particles.move.enable) {
+			} else if (shouldRun && !pJS.particles.move.enable) {
 				pJS.particles.move.enable = true;
 				if (pJS.fn && pJS.fn.vendors && typeof pJS.fn.vendors.draw === 'function') {
 					pJS.fn.vendors.draw();
 				}
 			}
-		});
+		}
+
+		particlesSync = syncParticlesVisibility;
+		syncParticlesVisibility();
+		document.addEventListener('visibilitychange', syncParticlesVisibility);
 	}
 
 	function initTypewriter() {
@@ -158,27 +199,49 @@
 			heading.textContent = '';
 			heading.appendChild(sizer);
 			heading.appendChild(live);
-			heading.classList.add('is-typewriter', 'is-typing');
-		} else {
-			textElement.setAttribute('aria-hidden', 'true');
+			heading.classList.add('is-typewriter');
 		}
 
-		var chars = Array.from(fullText);
+		// Type whole grapheme clusters so combining marks and emoji that are
+		// made of several code points are never shown half-formed.
+		var chars;
+		if (typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function') {
+			chars = Array.from(
+				new Intl.Segmenter('fa', { granularity: 'grapheme' }).segment(fullText),
+				function(part) {
+					return part.segment;
+				}
+			);
+		} else {
+			chars = Array.from(fullText);
+		}
 		var typingSpeed = 55;
 		var index = 0;
+		var timer = null;
 		textElement.textContent = '';
+
+		function finishTypewriter() {
+			if (timer !== null) {
+				clearTimeout(timer);
+				timer = null;
+			}
+			typewriterFinish = null;
+			textElement.textContent = fullText;
+		}
 
 		function typeWriter() {
 			if (index < chars.length) {
 				textElement.textContent += chars[index];
 				index++;
-				setTimeout(typeWriter, typingSpeed);
-			} else if (heading) {
-				heading.classList.remove('is-typing');
+				timer = setTimeout(typeWriter, typingSpeed);
+			} else {
+				timer = null;
+				typewriterFinish = null;
 			}
 		}
 
-		setTimeout(typeWriter, 600);
+		typewriterFinish = finishTypewriter;
+		timer = setTimeout(typeWriter, 600);
 	}
 
 	function setCurrentYear() {
@@ -188,7 +251,7 @@
 		}
 
 		try {
-			var formatter = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+			var formatter = new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-arabext', {
 				year: 'numeric'
 			});
 			if (formatter.resolvedOptions().calendar !== 'persian') {
