@@ -38,6 +38,7 @@ Do not upload repository-only files (`.github/`, `docs/`, `scripts/`, `README.md
 Before pushing changes, run the validation checks:
 
 ```bash
+node --check js/script.js
 python scripts/check_internal_links.py .
 npx --yes html-validate@9.7.1 "**/*.html"
 npx --yes markdownlint-cli@0.50.1 "**/*.md"

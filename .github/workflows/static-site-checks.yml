@@ -88,6 +88,8 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Check the JavaScript syntax
+        run: node --check js/script.js
 
       - name: Check the internal links
         # Every link that points inside the repository has to resolve to a

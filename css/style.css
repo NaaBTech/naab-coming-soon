@@ -79,6 +79,7 @@ body {
 	background-image: radial-gradient(ellipse at 50% 0%, #0f1b2d 0%, #080d18 70%);
 	color: var(--text-primary);
 	line-height: 1.75;
+	min-height: 100vh;
 	min-height: 100dvh;
 	overflow-x: hidden;
 	direction: rtl;
@@ -160,6 +161,7 @@ a:focus-visible {
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
+	min-height: 100vh;
 	min-height: 100dvh;
 	text-align: center;
 }
@@ -194,8 +196,7 @@ p {
 }
 
 .fade-in-up {
-	animation: fadeInUp 0.7s ease-out forwards;
-	opacity: 0;
+	animation: fadeInUp 0.7s ease-out both;
 }
 
 .delay-1 {
@@ -256,10 +257,15 @@ p {
 	font-weight: 900;
 	letter-spacing: 1px;
 	color: var(--brand-cyan);
-	background: var(--brand-gradient);
-	-webkit-background-clip: text;
-	-webkit-text-fill-color: transparent;
-	background-clip: text;
+}
+
+@supports (((-webkit-background-clip: text) or (background-clip: text)) and (-webkit-text-fill-color: transparent)) {
+	.brand-name {
+		background: var(--brand-gradient);
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		background-clip: text;
+	}
 }
 
 .brand-sub {
@@ -293,6 +299,7 @@ p {
 	display: grid;
 	align-items: start;
 	justify-items: center;
+	text-wrap: wrap;
 }
 
 .typewriter-sizer,
@@ -308,10 +315,7 @@ p {
 	-webkit-user-select: none;
 }
 
-.typewriter-heading.is-typing .typewriter-live {
-	text-wrap: wrap;
-}
-
+.typewriter-sizer,
 #typewriter-text {
 	white-space: pre-wrap;
 	direction: rtl;
@@ -550,6 +554,10 @@ p {
 	.social-link:hover {
 		transform: none;
 	}
+
+	.social-link:hover svg {
+		transform: none;
+	}
 }
 
 @media (forced-colors: active) {
@@ -561,5 +569,64 @@ p {
 
 	.social-link {
 		border: 1px solid ButtonText;
+	}
+}
+
+@media print {
+	:root {
+		color-scheme: light;
+	}
+
+	#particles-js,
+	.vignette,
+	.cursor {
+		display: none !important;
+	}
+
+	body {
+		background: #fff;
+		color: #111;
+	}
+
+	.fade-in-up {
+		animation: none !important;
+		opacity: 1 !important;
+	}
+
+	.logo-mark {
+		filter: none;
+	}
+
+	.brand-name {
+		background: none;
+		color: #1d4ed8;
+		-webkit-text-fill-color: #1d4ed8;
+	}
+
+	.brand-sub,
+	.sub-text,
+	.noscript-note,
+	.copyright {
+		color: #333;
+	}
+
+	.typewriter-heading {
+		color: #111;
+	}
+
+	.company-name {
+		color: #111;
+	}
+
+	.separator {
+		color: #333;
+	}
+
+	.social-link {
+		background: #fff;
+		border-color: #999;
+		color: #333;
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
 	}
 }

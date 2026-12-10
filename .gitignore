@@ -1,5 +1,3 @@
-
-
 # Build / host distribution output
 dist/
 
@@ -11,9 +9,9 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Environment files and local credentials. The committed .env holds safe
-# defaults and the committed .env.example is a template; everything else
-# carries local values and is never committed.
+# Environment files and local credentials. This static site needs no
+# environment files; ignore them all so local values are never committed.
+.env
 .env.local
 .env.local.php
 .env.*.local
