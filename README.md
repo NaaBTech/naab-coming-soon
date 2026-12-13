@@ -25,11 +25,21 @@ This repository hosts the static coming soon page for NaaB Tech prior to the ful
 
 ## Deployment
 
-No build step is required. Upload only the static web assets to your Apache document root:
+No build step is required. Requires Apache 2.4 or newer with `mod_rewrite`, `mod_headers`, `mod_expires`, `mod_deflate`, `mod_mime`, and `mod_dir` enabled, and `AllowOverride All` (or at least `FileInfo`, `Indexes`, `Options`, plus `ServerSignature` override) for the document root. Upload only the static web assets to your Apache document root:
 
-- `index.html`, `.htaccess`, `robots.txt`, `site.webmanifest`
+- `index.html`, `404.html`, `.htaccess`, `robots.txt`, `site.webmanifest`, `THIRD_PARTY_NOTICES.md`
 - `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`, `android-chrome-192x192.png`, `android-chrome-512x512.png`, `android-chrome-maskable-512x512.png`
 - `css/`, `fonts/`, `img/`, `js/`
+
+To assemble exactly that set into a `dist/` folder (git-ignored, replaced on every run), use the standard-library packaging script instead of copying files by hand:
+
+```bash
+python scripts/build_dist.py
+```
+
+Files are copied verbatim — there is no minification step — and Apache compresses text assets in transit via `mod_deflate`.
+
+Upload the contents of `dist/` into the document root itself. Do not point the virtual host's `DocumentRoot` at a subfolder while a copy of this `.htaccess` also sits in a parent folder where overrides are disabled: Apache merges parent `.htaccess` files during the directory walk and rejects `<IfModule>` sections parsed in that context, which turns every response into a 500.
 
 Do not upload repository-only files (`.github/`, `docs/`, `scripts/`, `README.md`, `LICENSE`, or tool configs).
 
@@ -55,4 +65,4 @@ This project inherits the organization-wide community health defaults from [NaaB
 
 ## License
 
-This project is licensed under the GNU Affero General Public License v3.0 (GNU AGPLv3). See [LICENSE](LICENSE) for details.
+This project is licensed under the GNU Affero General Public License v3.0 (GNU AGPLv3). See [LICENSE](LICENSE) for details. Third-party components (`particles.js` and the Vazirmatn fonts) keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
