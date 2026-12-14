@@ -228,7 +228,7 @@ AddDefaultCharset UTF-8
 
 <IfModule mod_headers.c>
 	<FilesMatch "\.html?$">
-		Header set Cache-Control "no-cache, must-revalidate"
+		Header always set Cache-Control "no-cache, must-revalidate"
 	</FilesMatch>
 	<FilesMatch "\.woff2$">
 		Header set Cache-Control "public, immutable, max-age=31536000"

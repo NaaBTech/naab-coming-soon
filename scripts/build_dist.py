@@ -46,7 +46,7 @@ def deployable_files(root):
         for dirpath, dirnames, filenames in os.walk(os.path.join(root, directory)):
             dirnames[:] = [name for name in dirnames if name != "__pycache__"]
             for name in sorted(filenames):
-                if name in (".DS_Store", "Thumbs.db"):
+                if name in (".DS_Store", "Thumbs.db", "desktop.ini"):
                     continue
                 yield os.path.relpath(
                     os.path.join(dirpath, name), root
@@ -77,7 +77,11 @@ def main():
         return 1
 
     if os.path.isdir(dist):
-        shutil.rmtree(dist)
+        for entry in os.scandir(dist):
+            if entry.is_dir(follow_symlinks=False):
+                shutil.rmtree(entry.path)
+            else:
+                os.unlink(entry.path)
     total_bytes = 0
     for rel in relatives:
         source = os.path.join(root, *rel.split("/"))

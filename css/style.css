@@ -35,6 +35,7 @@
 	--surface-hover: rgba(30, 41, 59, 0.8);
 
 	--brand-blue: #3b82f6;
+	--brand-blue-light: #60a5fa;
 	--brand-cyan: #22d3ee;
 	--brand-gradient: linear-gradient(135deg, #3b82f6 0%, #22d3ee 100%);
 
@@ -252,15 +253,29 @@ p {
 	direction: ltr;
 }
 
-.brand-name {
-	font-size: 2.8rem;
+.brand-name,
+.error-code {
 	font-weight: 900;
-	letter-spacing: 1px;
 	color: var(--brand-cyan);
 }
 
+.brand-name {
+	font-size: 2.8rem;
+	letter-spacing: 1px;
+}
+
+.error-code {
+	font-size: 7.5rem;
+	line-height: 1;
+	letter-spacing: 0.04em;
+	filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.4));
+	user-select: none;
+	-webkit-user-select: none;
+}
+
 @supports (((-webkit-background-clip: text) or (background-clip: text)) and (-webkit-text-fill-color: transparent)) {
-	.brand-name {
+	.brand-name,
+	.error-code {
 		background: var(--brand-gradient);
 		-webkit-background-clip: text;
 		-webkit-text-fill-color: transparent;
@@ -425,13 +440,17 @@ p {
 .home-link:hover {
 	background: var(--surface-hover);
 	border-color: var(--brand-blue);
-	color: var(--brand-cyan);
+	color: var(--brand-blue-light);
 	transform: translateY(-2px);
 	box-shadow: 0 0 20px rgba(59, 130, 246, 0.4), 0 0 40px rgba(59, 130, 246, 0.15);
 }
 
 .home-link:active {
 	transform: translateY(0);
+}
+
+.error-actions {
+	margin: 1.25rem 0 0.5rem;
 }
 
 .footer {
@@ -484,6 +503,10 @@ p {
 		font-size: 2.2rem;
 	}
 
+	.error-code {
+		font-size: 6rem;
+	}
+
 	.brand-sub {
 		font-size: 1rem;
 	}
@@ -528,6 +551,10 @@ p {
 
 	.brand-name {
 		font-size: 2rem;
+	}
+
+	.error-code {
+		font-size: 5rem;
 	}
 
 	.brand-sub {
@@ -584,6 +611,7 @@ p {
 		transform: none;
 	}
 
+	.social-link:active,
 	.home-link:active {
 		transform: none;
 	}
@@ -594,7 +622,8 @@ p {
 }
 
 @media (forced-colors: active) {
-	.brand-name {
+	.brand-name,
+	.error-code {
 		background: none;
 		-webkit-text-fill-color: currentColor;
 		color: CanvasText;
@@ -603,6 +632,12 @@ p {
 	.social-link,
 	.home-link {
 		border: 1px solid ButtonText;
+	}
+
+	.social-link:hover,
+	.home-link:hover {
+		border-color: Highlight;
+		color: Highlight;
 	}
 }
 
@@ -627,11 +662,13 @@ p {
 		opacity: 1 !important;
 	}
 
-	.logo-mark {
+	.logo-mark,
+	.error-code {
 		filter: none;
 	}
 
-	.brand-name {
+	.brand-name,
+	.error-code {
 		background: none;
 		color: #1d4ed8;
 		-webkit-text-fill-color: #1d4ed8;
