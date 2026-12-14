@@ -50,7 +50,11 @@
 	}
 
 	function initParticles() {
-		if (prefersReducedMotion || typeof particlesJS === 'undefined' || !document.getElementById('particles-js')) {
+		// particlesSync is only set after a successful init, so this guard
+		// makes a repeated call a no-op instead of stacking a second canvas
+		// and a second visibilitychange listener, while a failed init can
+		// still be retried when the motion preference changes back.
+		if (particlesSync || prefersReducedMotion || typeof particlesJS === 'undefined' || !document.getElementById('particles-js')) {
 			return;
 		}
 

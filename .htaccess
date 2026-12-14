@@ -165,6 +165,7 @@ Options -Indexes
 
 # ---------- NaaB Tech: Basics ----------
 DirectoryIndex index.html
+ErrorDocument 404 /404.html
 AddDefaultCharset UTF-8
 
 <IfModule mod_mime.c>
@@ -177,13 +178,17 @@ AddDefaultCharset UTF-8
 	RewriteRule (^|/)\.(?!well-known(/|$)) - [F,NC]
 </IfModule>
 
-# ---------- NaaB Tech: Force HTTPS (skipped for localhost & TLS-terminating proxies) ----------
+# ---------- NaaB Tech: Canonical Host & Force HTTPS (skipped for localhost & TLS-terminating proxies) ----------
 <IfModule mod_rewrite.c>
+	RewriteCond %{HTTP_HOST} !^www\.localhost(:[0-9]+)?$ [NC]
+	RewriteCond %{HTTP_HOST} ^www\.([^:/]+)(:[0-9]+)?$ [NC]
+	RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
 	RewriteCond %{HTTPS} off
 	RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
-	RewriteCond %{HTTP_HOST} !^localhost [NC]
-	RewriteCond %{HTTP_HOST} !^127\.0\.0\.1 [NC]
-	RewriteCond %{HTTP_HOST} !^\[::1\] [NC]
+	RewriteCond %{HTTP_HOST} !^localhost(:[0-9]+)?$ [NC]
+	RewriteCond %{HTTP_HOST} !^www\.localhost(:[0-9]+)?$ [NC]
+	RewriteCond %{HTTP_HOST} !^127\.0\.0\.1(:[0-9]+)?$ [NC]
+	RewriteCond %{HTTP_HOST} !^\[::1\](:[0-9]+)?$ [NC]
 	RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 </IfModule>
 
@@ -194,7 +199,7 @@ AddDefaultCharset UTF-8
 	Header always set X-Permitted-Cross-Domain-Policies "none"
 	Header always set Cross-Origin-Opener-Policy "same-origin"
 	Header always set Referrer-Policy "strict-origin-when-cross-origin"
-	Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()"
 	Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
 	Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on' || tolower(req_novary('X-Forwarded-Proto')) == 'https'"
 	Header always set X-Robots-Tag "noindex, follow"
@@ -223,7 +228,7 @@ AddDefaultCharset UTF-8
 
 <IfModule mod_headers.c>
 	<FilesMatch "\.html?$">
-		Header set Cache-Control "no-cache, must-revalidate"
+		Header always set Cache-Control "no-cache, must-revalidate"
 	</FilesMatch>
 	<FilesMatch "\.woff2$">
 		Header set Cache-Control "public, immutable, max-age=31536000"

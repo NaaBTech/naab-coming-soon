@@ -103,3 +103,8 @@ jobs:
         # package.json. The rules that are enforced are the structural ones;
         # the style preferences of the recommended preset are not.
         run: npx --yes html-validate@9.7.1 "**/*.html"
+
+      - name: Build and verify the dist package
+        run: |
+          python scripts/build_dist.py
+          python scripts/check_internal_links.py dist
