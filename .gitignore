@@ -1,6 +1,10 @@
 # Build / host distribution output
 dist/
 
+# Local tooling installs (validation commands use npx, but a local
+# npm install for the linters should never be committed)
+node_modules/
+
 # Python bytecode
 __pycache__/
 *.py[cod]
@@ -8,17 +12,22 @@ __pycache__/
 # OS metadata
 .DS_Store
 Thumbs.db
+desktop.ini
+ehthumbs.db
+.Spotlight-V100
+.Trashes
+
+# Editor state and backups
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
 
 # Environment files and local credentials. This static site needs no
 # environment files; ignore them all so local values are never committed.
 .env
-.env.local
-.env.local.php
-.env.*.local
-.env.dev
-.env.prod
-.env.production
-.env.staging
+.env.*
 # Private keys and local credential files.
 *.pem
 *.key

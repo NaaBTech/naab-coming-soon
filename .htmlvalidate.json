@@ -1,12 +1,6 @@
 {
+  "extends": ["html-validate:recommended"],
   "rules": {
-    "attr-quotes": "error",
-    "close-order": "error",
-    "element-required-attributes": "error",
-    "no-dup-attr": "error",
-    "no-dup-id": "error",
-    "no-implicit-close": "error",
-    "no-raw-characters": "error",
-    "valid-id": "error"
+    "void-style": ["error", { "style": "selfclosing" }]
   }
 }

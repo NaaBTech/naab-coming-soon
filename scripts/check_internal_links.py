@@ -1,29 +1,53 @@
 #!/usr/bin/env python3
 """Check that every internal link and asset reference in the site resolves to a file.
 
-Only references in HTML (`href`/`src`/`srcset`), CSS (`url(...)`), and web app
-manifests (`start_url`, `icons[].src`, `screenshots[].src`, shortcut `url` and
-icons) that point inside the repository are checked. External links,
-anchors, mail addresses and other schemes are left alone, because they are
-not files in this repository and checking them would depend on the network.
+Only references in HTML (`href`/`src`/`srcset` and friends, social-image
+`meta` content, honouring a `<base href>`), CSS (`url(...)` and string-form
+`@import`), and web app manifests (`start_url`, `icons[].src`,
+`screenshots[].src`, shortcut `url` and icons) that point inside the
+repository are checked. External links, anchors, mail addresses and other
+schemes are left alone, because they are not files in this repository and
+checking them would depend on the network.
+
+Existence is checked case-sensitively even on case-insensitive filesystems
+(Windows, default macOS): the site is served by Apache on Linux, where
+`CSS/Style.css` does not resolve to `css/style.css`, so a link that only
+works locally must still be reported here.
 
 Usage:
     python scripts/check_internal_links.py [site_root]
 
-Exit code is 0 when every internal link resolves, 1 otherwise.
+Exit code is 0 when every internal link resolves, 1 otherwise (including a
+missing site root or a root containing no documents, so pointing the script
+at the wrong folder cannot report a false success).
 """
 
+import functools
 import html.parser
 import json
 import os
 import re
 import sys
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 # The outcome of resolving one target.
 SKIP = "skip"
 OK = "ok"
 BROKEN = "broken"
+
+# Attributes whose value is a URL of a file this repository may contain.
+LINK_ATTRIBUTES = frozenset(
+    (
+        "href", "src", "poster", "action", "formaction", "cite",
+        "background", "longdesc", "manifest",
+    )
+)
+SRCSET_ATTRIBUTES = frozenset(("srcset", "imagesrcset"))
+# <meta> keys whose content is an image URL; a relative one must resolve,
+# an absolute one is skipped like any other external link.
+META_IMAGE_KEYS = frozenset(
+    ("og:image", "og:image:url", "og:image:secure_url", "twitter:image", "twitter:image:src")
+)
 
 def parse_srcset(value):
     """Return the URL of every candidate in a srcset attribute value.
@@ -55,29 +79,61 @@ def parse_srcset(value):
 
 
 class LinkParser(html.parser.HTMLParser):
-    """Collect the href, src and srcset targets of a document."""
+    """Collect the link targets and the <base href> of a document."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.targets = []
+        self.base = None
 
     def handle_starttag(self, tag, attributes):
+        # Browsers honour only the first occurrence of a duplicated
+        # attribute, so later ones must not be checked (or trusted).
+        values = {}
         for name, value in attributes:
-            if name in ("href", "src") and value:
+            if name not in values:
+                values[name] = value
+        if tag == "base":
+            # The first <base href> rebases every relative URL in the
+            # document; it is not itself a file reference to check.
+            if self.base is None and values.get("href"):
+                self.base = values["href"]
+            return
+        if tag == "meta":
+            key = (values.get("property") or values.get("name") or "").lower()
+            if key in META_IMAGE_KEYS and values.get("content"):
+                self.targets.append(values["content"])
+            elif (values.get("http-equiv") or "").lower() == "refresh":
+                # content="5; url=target.html" — the part after url= is a
+                # navigation target like any other link.
+                match = re.search(
+                    r"url\s*=\s*(.+)$", values.get("content") or "",
+                    re.IGNORECASE,
+                )
+                if match:
+                    self.targets.append(match.group(1).strip(" \t\"'"))
+            return
+        for name, value in values.items():
+            if not value:
+                continue
+            if name in LINK_ATTRIBUTES or (tag == "object" and name == "data"):
                 self.targets.append(value)
-            elif name == "srcset" and value:
+            elif name in SRCSET_ATTRIBUTES:
                 self.targets.extend(parse_srcset(value))
+            elif name == "ping":
+                # ping holds a space-separated list of URLs.
+                self.targets.extend(value.split())
 
 
 def collect_targets(document):
-    """Return the link targets of one document."""
+    """Return (link targets, base href or None) of one HTML document."""
     parser = LinkParser()
     try:
         parser.feed(document)
         parser.close()
     except Exception as error:  # noqa: BLE001
         print(f"  could not parse the document: {error}")
-    return parser.targets
+    return parser.targets, parser.base
 
 
 CSS_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
@@ -87,17 +143,35 @@ CSS_URL_RE = re.compile(
 )
 
 
+# The string form of @import; the url(...) form is caught by CSS_URL_RE.
+CSS_IMPORT_RE = re.compile(r"@import\s+(?:\"([^\"]*)\"|'([^']*)')", re.IGNORECASE)
+
+
+CSS_STRING_RE = re.compile(r"\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'")
+
+
 def collect_css_targets(stylesheet):
-    """Return url(...) asset targets of one CSS stylesheet."""
+    """Return (url(...)/@import targets, None) of one CSS stylesheet."""
     cleaned = CSS_COMMENT_RE.sub("", stylesheet)
-    return [
+    # A url(...) that starts inside a string literal is text, not a
+    # reference (e.g. content: "url(example.png)"); the quoted form
+    # url("...") starts outside its string, so it is still collected.
+    string_spans = [match.span() for match in CSS_STRING_RE.finditer(cleaned)]
+
+    def inside_string(position):
+        return any(start < position < end for start, end in string_spans)
+
+    targets = [
         next(group for group in match.groups() if group is not None)
-        for match in CSS_URL_RE.finditer(cleaned)
+        for pattern in (CSS_URL_RE, CSS_IMPORT_RE)
+        for match in pattern.finditer(cleaned)
+        if not inside_string(match.start())
     ]
+    return targets, None
 
 
 def collect_manifest_targets(manifest_text):
-    """Return the file targets of one web app manifest."""
+    """Return (file targets, None) of one web app manifest."""
     data = json.loads(manifest_text)
     if not isinstance(data, dict):
         raise ValueError("manifest root must be a JSON object")
@@ -118,10 +192,35 @@ def collect_manifest_targets(manifest_text):
         for icon in shortcut.get("icons") or []:
             if isinstance(icon, dict) and isinstance(icon.get("src"), str):
                 targets.append(icon["src"])
-    return targets
+    return targets, None
 
 
-def resolve(target, source, root):
+@functools.lru_cache(maxsize=None)
+def _listdir(path):
+    return frozenset(os.listdir(path))
+
+
+def exists_case_sensitively(candidate, root):
+    """True when every component of candidate (inside root) matches the
+    exact case of the directory entry on disk."""
+    relative = os.path.relpath(candidate, root)
+    if relative == ".":
+        return os.path.isdir(root)
+    current = root
+    for part in relative.split(os.sep):
+        if part in ("", "."):
+            continue
+        try:
+            entries = _listdir(current)
+        except OSError:
+            return False
+        if part not in entries:
+            return False
+        current = os.path.join(current, part)
+    return True
+
+
+def resolve(target, source, root, base=None):
     """Return SKIP, OK or BROKEN for one target."""
     parts = urlsplit(target.strip())
     # Any scheme (http:, mailto:, data:, ...) or network location
@@ -129,11 +228,31 @@ def resolve(target, source, root):
     # query has no path to resolve.
     if parts.scheme or parts.netloc:
         return SKIP
-    path = unquote(parts.path)
+    # Browsers treat backslashes in a URL path as slashes.
+    path = unquote(parts.path).replace("\\", "/")
     if not path:
         return SKIP
     if path.startswith("/"):
         candidate = os.path.join(root, path.lstrip("/"))
+    elif base:
+        base_parts = urlsplit(base.strip())
+        if base_parts.scheme or base_parts.netloc:
+            # Relative URLs resolve against the external base, not here.
+            return SKIP
+        base_path = unquote(base_parts.path).replace("\\", "/")
+        if not base_path:
+            candidate = os.path.join(os.path.dirname(source), path)
+        else:
+            if base_path.startswith("/"):
+                base_url_path = base_path
+            else:
+                base_url_path = "/" + os.path.relpath(
+                    os.path.join(os.path.dirname(source), base_path), root
+                ).replace(os.sep, "/")
+                if base_path.endswith("/") and not base_url_path.endswith("/"):
+                    base_url_path += "/"
+            joined = urljoin(base_url_path, path)
+            candidate = os.path.join(root, joined.lstrip("/"))
     else:
         candidate = os.path.join(os.path.dirname(source), path)
     norm_root = os.path.abspath(root)
@@ -146,15 +265,29 @@ def resolve(target, source, root):
         return BROKEN
     if os.path.isdir(candidate):
         index = os.path.join(candidate, "index.html")
-        return OK if os.path.isfile(index) else BROKEN
-    return OK if os.path.exists(candidate) else BROKEN
+        ok = exists_case_sensitively(index, norm_root) and os.path.isfile(index)
+        return OK if ok else BROKEN
+    ok = exists_case_sensitively(candidate, norm_root) and os.path.isfile(candidate)
+    return OK if ok else BROKEN
 
 
 def main():
+    if len(sys.argv) > 2:
+        print("usage: python scripts/check_internal_links.py [site_root]", file=sys.stderr)
+        return 1
     root = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
+    if not os.path.isdir(root):
+        print(f"site root is not a directory: {root}", file=sys.stderr)
+        return 1
     problems = []
+    seen_problems = set()
     checked = 0
     documents = 0
+
+    def report(problem):
+        if problem not in seen_problems:
+            seen_problems.add(problem)
+            problems.append(problem)
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [
             name for name in dirnames
@@ -164,7 +297,7 @@ def main():
             path = os.path.join(dirpath, name)
             relative = os.path.relpath(path, root).replace(os.sep, "/")
             lowered = name.lower()
-            if lowered.endswith(".html"):
+            if lowered.endswith((".html", ".htm")):
                 targets_fn = collect_targets
             elif lowered.endswith(".css"):
                 targets_fn = collect_css_targets
@@ -174,22 +307,31 @@ def main():
                 continue
 
             documents += 1
-            with open(path, encoding="utf-8", errors="replace") as handle:
-                content = handle.read()
             try:
-                targets = targets_fn(content)
+                # utf-8-sig also accepts a BOM, which Windows editors add
+                # and browsers tolerate, but json.loads would reject.
+                with open(path, encoding="utf-8-sig") as handle:
+                    content = handle.read()
+            except (OSError, UnicodeDecodeError) as error:
+                report(f"{relative}: could not read as UTF-8 ({error})")
+                continue
+            try:
+                targets, base = targets_fn(content)
             except Exception as error:  # noqa: BLE001
-                problems.append(f"{relative}: could not parse ({error})")
+                report(f"{relative}: could not parse ({error})")
                 continue
             for target in targets:
-                status = resolve(target, path, root)
+                status = resolve(target, path, root, base)
                 if status == SKIP:
                     continue
                 checked += 1
                 if status == BROKEN:
-                    problems.append(f"{relative}: {target}")
+                    report(f"{relative}: {target}")
 
     print(f"checked {checked} internal link(s) in {documents} document(s)")
+    if documents == 0:
+        print(f"no HTML, CSS or manifest documents found under {root}", file=sys.stderr)
+        return 1
     if problems:
         print(f"\n{len(problems)} internal link(s) do not resolve:")
         for problem in problems:

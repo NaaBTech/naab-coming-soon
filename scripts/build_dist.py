@@ -6,6 +6,12 @@ the repository root into ``dist/`` (replacing any previous output), so the
 folder can be uploaded to the Apache document root as-is. Files are copied
 verbatim: no minification step exists to drift out of sync with the sources,
 and Apache's ``mod_deflate`` rules already compress text assets in transit.
+Hidden files and folders inside the asset directories (``.env``, ``.git``,
+editor state, ...) are never copied, so a stray local file cannot be
+deployed by accident, and symbolic links are refused outright: a link
+inside an asset directory could otherwise deploy a file from outside the
+repository under an innocent name. ``dist/`` is a snapshot: re-run this
+script after any source change, or the folder silently goes stale.
 
 Only the Python standard library is used.
 
@@ -38,57 +44,144 @@ ROOT_FILES = (
 )
 DIRECTORIES = ("css", "fonts", "img", "js")
 
+# Local junk that must never deploy, matched case-insensitively because
+# Windows creates these names with varying case (Thumbs.db, THUMBS.DB, ...).
+JUNK_NAMES = frozenset(("thumbs.db", "desktop.ini", "ehthumbs.db"))
+JUNK_SUFFIXES = ("~", ".swp", ".swo", ".pyc", ".pyo", ".orig", ".rej")
+
 
 def deployable_files(root):
-    """Yield every deployable path relative to the site root."""
-    yield from ROOT_FILES
+    """Return (deployable paths, symlink paths) relative to the site root.
+
+    Symbolic links are reported separately instead of being followed:
+    copying through a link would deploy whatever it points at, which may
+    live outside the repository.
+    """
+    relatives = []
+    symlinks = []
+    for rel in ROOT_FILES:
+        if os.path.islink(os.path.join(root, rel)):
+            symlinks.append(rel)
+        relatives.append(rel)
     for directory in DIRECTORIES:
-        for dirpath, dirnames, filenames in os.walk(os.path.join(root, directory)):
-            dirnames[:] = [name for name in dirnames if name != "__pycache__"]
-            for name in sorted(filenames):
-                if name in (".DS_Store", "Thumbs.db", "desktop.ini"):
+        base = os.path.join(root, directory)
+        if os.path.islink(base):
+            symlinks.append(directory + "/")
+            continue
+        for dirpath, dirnames, filenames in os.walk(base):
+            kept = []
+            for name in sorted(dirnames):
+                if name == "__pycache__" or name.startswith("."):
                     continue
-                yield os.path.relpath(
-                    os.path.join(dirpath, name), root
-                ).replace(os.sep, "/")
+                if os.path.islink(os.path.join(dirpath, name)):
+                    symlinks.append(
+                        os.path.relpath(os.path.join(dirpath, name), root)
+                        .replace(os.sep, "/") + "/"
+                    )
+                    continue
+                kept.append(name)
+            dirnames[:] = kept
+            for name in sorted(filenames):
+                lowered = name.lower()
+                if (
+                    name.startswith(".")
+                    or lowered in JUNK_NAMES
+                    or lowered.endswith(JUNK_SUFFIXES)
+                ):
+                    continue
+                path = os.path.join(dirpath, name)
+                rel = os.path.relpath(path, root).replace(os.sep, "/")
+                if os.path.islink(path):
+                    symlinks.append(rel)
+                    continue
+                relatives.append(rel)
+    return relatives, symlinks
+
+
+def remove_entry(path):
+    """Remove one file or directory tree inside dist/, clearing the
+    read-only bit Windows may have set on copied files first."""
+    def on_error(func, target, _exc_info):
+        os.chmod(target, 0o700)
+        func(target)
+
+    if os.path.isdir(path) and not os.path.islink(path):
+        if sys.version_info >= (3, 12):
+            shutil.rmtree(path, onexc=on_error)
+        else:
+            shutil.rmtree(path, onerror=on_error)
+    else:
+        try:
+            os.unlink(path)
+        except PermissionError:
+            os.chmod(path, 0o700)
+            os.unlink(path)
 
 
 def main():
+    if len(sys.argv) > 1:
+        print("usage: python scripts/build_dist.py", file=sys.stderr)
+        return 1
     script_dir = os.path.dirname(os.path.abspath(__file__))
     root = os.path.dirname(script_dir)
     dist = os.path.join(root, "dist")
 
     # Refuse to delete anything that is not the dist folder inside the repo.
+    # A symlinked dist/ would make the cleanup below empty the link target,
+    # wherever that points, so it is refused rather than followed.
     if os.path.basename(os.path.abspath(dist)) != "dist" or (
         os.path.dirname(os.path.abspath(dist)) != os.path.abspath(root)
     ):
-        print("refusing to replace an unexpected output path:", dist)
+        print("refusing to replace an unexpected output path:", dist, file=sys.stderr)
+        return 1
+    if os.path.islink(dist):
+        print("refusing to replace dist/: it is a symbolic link", file=sys.stderr)
+        return 1
+    if os.path.exists(dist) and not os.path.isdir(dist):
+        print("refusing to replace dist/: it exists and is not a directory",
+              file=sys.stderr)
         return 1
 
-    relatives = list(deployable_files(root))
+    relatives, symlinks = deployable_files(root)
+    if symlinks:
+        print("refusing to deploy symbolic link(s):", file=sys.stderr)
+        for rel in symlinks:
+            print(f"  {rel}", file=sys.stderr)
+        return 1
+    # A missing asset directory yields no files from os.walk, and an empty
+    # one yields none either, so check that every directory exists and
+    # contributes at least one deployable file, as well as every file.
     missing = [
+        directory + "/ (missing or empty)"
+        for directory in DIRECTORIES
+        if not os.path.isdir(os.path.join(root, directory))
+        or not any(rel.startswith(directory + "/") for rel in relatives)
+    ]
+    missing += [
         rel for rel in relatives
         if not os.path.isfile(os.path.join(root, *rel.split("/")))
     ]
     if missing:
-        print("deployable file(s) missing from the repository:")
+        print("deployable file(s) missing from the repository:", file=sys.stderr)
         for rel in missing:
-            print(f"  {rel}")
+            print(f"  {rel}", file=sys.stderr)
         return 1
 
-    if os.path.isdir(dist):
-        for entry in os.scandir(dist):
-            if entry.is_dir(follow_symlinks=False):
-                shutil.rmtree(entry.path)
-            else:
-                os.unlink(entry.path)
-    total_bytes = 0
-    for rel in relatives:
-        source = os.path.join(root, *rel.split("/"))
-        target = os.path.join(dist, *rel.split("/"))
-        os.makedirs(os.path.dirname(target), exist_ok=True)
-        shutil.copy2(source, target)
-        total_bytes += os.path.getsize(target)
+    try:
+        if os.path.isdir(dist):
+            for entry in os.scandir(dist):
+                remove_entry(entry.path)
+        total_bytes = 0
+        for rel in relatives:
+            source = os.path.join(root, *rel.split("/"))
+            target = os.path.join(dist, *rel.split("/"))
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.copy2(source, target)
+            total_bytes += os.path.getsize(target)
+    except OSError as error:
+        print(f"could not write dist/ ({error}); it may be incomplete",
+              file=sys.stderr)
+        return 1
 
     print(f"wrote {len(relatives)} file(s) ({total_bytes} bytes) to dist/")
     return 0

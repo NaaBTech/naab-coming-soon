@@ -1,6 +1,9 @@
+# 8G FIREWALL
+# https://perishablepress.com/8g-firewall/
+
 # 8G:[CORE]
 ServerSignature Off
-Options -Indexes
+Options -Indexes -Includes -ExecCGI -MultiViews
 <IfModule mod_rewrite.c>
 	RewriteEngine On
 	RewriteBase /
@@ -171,6 +174,7 @@ AddDefaultCharset UTF-8
 <IfModule mod_mime.c>
 	AddType application/manifest+json .webmanifest
 	AddType font/woff2 .woff2
+	AddType text/markdown .md
 </IfModule>
 
 # ---------- NaaB Tech: Block Hidden Files (except .well-known) ----------
@@ -179,9 +183,15 @@ AddDefaultCharset UTF-8
 </IfModule>
 
 # ---------- NaaB Tech: Canonical Host & Force HTTPS (skipped for localhost & TLS-terminating proxies) ----------
+# X-Forwarded-Proto is trusted as sent: only deploy this behind a proxy
+# that overwrites that header. If clients can reach Apache directly (or a
+# proxy appends to the header instead of replacing it), a spoofed
+# "X-Forwarded-Proto: https" bypasses the HTTPS redirect for that request.
+# Host names are restricted to plain DNS labels so a crafted Host header
+# cannot be reflected into the redirect target.
 <IfModule mod_rewrite.c>
 	RewriteCond %{HTTP_HOST} !^www\.localhost(:[0-9]+)?$ [NC]
-	RewriteCond %{HTTP_HOST} ^www\.([^:/]+)(:[0-9]+)?$ [NC]
+	RewriteCond %{HTTP_HOST} ^www\.((?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.?)(:[0-9]+)?$ [NC]
 	RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
 	RewriteCond %{HTTPS} off
 	RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
@@ -189,7 +199,21 @@ AddDefaultCharset UTF-8
 	RewriteCond %{HTTP_HOST} !^www\.localhost(:[0-9]+)?$ [NC]
 	RewriteCond %{HTTP_HOST} !^127\.0\.0\.1(:[0-9]+)?$ [NC]
 	RewriteCond %{HTTP_HOST} !^\[::1\](:[0-9]+)?$ [NC]
+	RewriteCond %{HTTP_HOST} ^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.?(:[0-9]+)?$ [NC]
 	RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+	# /index.html is the same document as /; send direct requests to the
+	# canonical URL. THE_REQUEST tells a direct request apart from the
+	# DirectoryIndex internal redirect that serves / itself, which must
+	# not be redirected (that would loop). Keep the https:// scheme
+	# explicit behind TLS-terminating proxies so Apache does not emit an
+	# HTTP downgrade Location header when HTTPS is off locally.
+	RewriteCond %{THE_REQUEST} \s/+index\.html(\?|\s|$)
+	RewriteCond %{HTTPS} =on [OR]
+	RewriteCond %{HTTP:X-Forwarded-Proto} =https [NC]
+	RewriteCond %{HTTP_HOST} ^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.?(:[0-9]+)?$ [NC]
+	RewriteRule ^index\.html$ https://%{HTTP_HOST}/ [R=301,L]
+	RewriteCond %{THE_REQUEST} \s/+index\.html(\?|\s|$)
+	RewriteRule ^index\.html$ / [R=301,L]
 </IfModule>
 
 # ---------- NaaB Tech: Security Headers ----------
@@ -199,15 +223,17 @@ AddDefaultCharset UTF-8
 	Header always set X-Permitted-Cross-Domain-Policies "none"
 	Header always set Cross-Origin-Opener-Policy "same-origin"
 	Header always set Referrer-Policy "strict-origin-when-cross-origin"
-	Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()"
-	Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+	Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=(), browsing-topics=()"
+	Header always set Content-Security-Policy "default-src 'self'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'none'; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
 	Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on' || tolower(req_novary('X-Forwarded-Proto')) == 'https'"
 	Header always set X-Robots-Tag "noindex, follow"
 </IfModule>
 
 # ---------- NaaB Tech: Compression ----------
 <IfModule mod_deflate.c>
-	AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json application/manifest+json image/svg+xml
+	<IfModule mod_filter.c>
+		AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json application/manifest+json image/svg+xml text/markdown
+	</IfModule>
 </IfModule>
 
 # ---------- NaaB Tech: Browser Caching ----------
