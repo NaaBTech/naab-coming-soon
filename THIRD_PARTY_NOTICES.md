@@ -3,9 +3,8 @@
 This site is licensed under the GNU AGPLv3 (see [LICENSE](LICENSE)). It also
 redistributes the third-party components below, whose license texts are
 reproduced here as required by their respective licenses. This file is part
-of the deployable assets: keep it next to `index.html`, `.htaccess`,
-`fonts/`, and `js/` when uploading, so the notices stay with the copies
-they cover.
+of the deployable assets: keep it next to `index.html`, `fonts/`, and
+`js/` when uploading, so the notices stay with the copies they cover.
 
 ## particles.js 2.0.0
 
@@ -162,19 +161,4 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
-```
-
-## 8G Firewall
-
-File: the `8G:` rule sections of `.htaccess` (the `NaaB Tech:` sections
-are part of this project).
-
-The 8G Firewall by Jeff Starr (Perishable Press) is open source and free
-to use and modify, provided the following credit lines are included with
-the code. They are also kept at the top of `.htaccess` itself, as its
-license requires:
-
-```text
-# 8G FIREWALL
-# https://perishablepress.com/8g-firewall/
 ```

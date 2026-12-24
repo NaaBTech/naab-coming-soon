@@ -21,7 +21,7 @@ This repository hosts the static coming soon page for NaaB Tech prior to the ful
 
 - **HTML5 & CSS3**: Responsive layout, local `Vazirmatn` WOFF2 typography, reduced-motion support, and `<noscript>` fallback.
 - **Vanilla JavaScript**: Lightweight particle network animation (`particles.min.js`), accessible typewriter effect, and Persian Solar Hijri copyright year.
-- **Apache Web Server**: `.htaccess` configuration with 8G Firewall rules, HTTPS redirect, CSP, HSTS, compression, and asset caching.
+- **Apache Web Server**: `.htaccess` configuration with request filtering, HTTPS redirect, CSP, HSTS, compression, and asset caching.
 
 ## Deployment
 
@@ -67,4 +67,4 @@ This project inherits the organization-wide community health defaults from [NaaB
 
 ## License
 
-This project is licensed under the GNU Affero General Public License v3.0 (GNU AGPLv3). See [LICENSE](LICENSE) for details. Third-party components (`particles.js`, the Vazirmatn fonts, the Feather social icons, and the 8G Firewall rules in `.htaccess`) keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+This project is licensed under the GNU Affero General Public License v3.0 (GNU AGPLv3). See [LICENSE](LICENSE) for details. Third-party components (`particles.js`, the Vazirmatn fonts, and the Feather social icons) keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
