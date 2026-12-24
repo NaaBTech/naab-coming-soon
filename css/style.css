@@ -409,7 +409,7 @@ p {
 .social-link:hover {
 	background: var(--surface-hover);
 	border-color: var(--brand-blue);
-	color: var(--brand-blue-light);
+	color: var(--brand-blue);
 	transform: translateY(-4px);
 	box-shadow: 0 0 20px rgba(59, 130, 246, 0.4), 0 0 40px rgba(59, 130, 246, 0.15);
 }
