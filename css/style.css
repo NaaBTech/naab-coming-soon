@@ -43,9 +43,8 @@
 	--text-secondary: #94a3b8;
 	--text-muted: #7c8da6;
 
-	--font-main: 'Vazirmatn', -apple-system, BlinkMacSystemFont, sans-serif;
+	--font-main: 'Vazirmatn', -apple-system, BlinkMacSystemFont, Tahoma, sans-serif;
 
-	--radius-sm: 8px;
 	--radius-full: 9999px;
 
 	--transition-fast: 200ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -66,7 +65,7 @@
 }
 
 html {
-	font-size: 16px;
+	/* No root font-size: rem units follow the visitor's browser setting. */
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	scroll-behavior: smooth;
@@ -328,6 +327,10 @@ p {
 	pointer-events: none;
 	user-select: none;
 	-webkit-user-select: none;
+}
+
+.typewriter-sizer .cursor {
+	animation: none;
 }
 
 .typewriter-sizer,
@@ -622,6 +625,11 @@ p {
 }
 
 @media (forced-colors: active) {
+	#particles-js,
+	.vignette {
+		display: none;
+	}
+
 	.brand-name,
 	.error-code {
 		background: none;
@@ -641,6 +649,20 @@ p {
 	}
 }
 
+/* On touch screens :hover sticks after a tap until the next tap
+   elsewhere; keep the colour feedback but not the lift/shadow. */
+@media (hover: none) {
+	.social-link:hover,
+	.home-link:hover {
+		transform: none;
+		box-shadow: none;
+	}
+
+	.social-link:hover svg {
+		transform: none;
+	}
+}
+
 @media print {
 	:root {
 		color-scheme: light;
@@ -653,8 +675,16 @@ p {
 	}
 
 	body {
+		display: block;
+		/* The screen min-height is a full viewport; in print that plus
+		   page margins can spill onto a blank second page. */
+		min-height: auto;
 		background: #fff;
 		color: #111;
+	}
+
+	.overlay {
+		min-height: auto;
 	}
 
 	.fade-in-up {

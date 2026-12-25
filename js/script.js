@@ -12,13 +12,23 @@
 
 	// Filled in by the initializers below; null while an effect is not running.
 	var particlesSync = null;
+	var particlesAttempted = false;
 	var typewriterFinish = null;
 
-	document.addEventListener('DOMContentLoaded', function() {
+	function init() {
 		initSafely(initParticles);
 		initSafely(initTypewriter);
 		initSafely(setCurrentYear);
-	});
+	}
+
+	// The scripts are deferred, so the DOM is parsed by the time this runs;
+	// only wait for DOMContentLoaded if the script was moved into <head>
+	// without defer, and run at once if it was loaded after the event.
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', init);
+	} else {
+		init();
+	}
 
 	// One failing effect must not block the others.
 	function initSafely(init) {
@@ -52,14 +62,18 @@
 	function initParticles() {
 		// particlesSync is only set after a successful init, so this guard
 		// makes a repeated call a no-op instead of stacking a second canvas
-		// and a second visibilitychange listener, while a failed init can
-		// still be retried when the motion preference changes back.
-		if (particlesSync || prefersReducedMotion || typeof particlesJS === 'undefined' || !document.getElementById('particles-js')) {
+		// and a second visibilitychange listener. A missing library (blocked
+		// or failed to load) may still be retried when the motion preference
+		// changes back, but once particlesJS() itself has been called a
+		// failure must not be retried: the library may already have pushed a
+		// half-initialised instance that the visibility sync would then read.
+		if (particlesSync || particlesAttempted || prefersReducedMotion || typeof particlesJS === 'undefined' || !document.getElementById('particles-js')) {
 			return;
 		}
 
 		var isSmallScreen = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 768px)').matches;
 
+		particlesAttempted = true;
 		particlesJS('particles-js', {
 			particles: {
 				number: {
@@ -229,6 +243,7 @@
 				clearTimeout(timer);
 				timer = null;
 			}
+			window.removeEventListener('beforeprint', finishTypewriter);
 			typewriterFinish = null;
 			textElement.textContent = fullText;
 		}
@@ -239,12 +254,14 @@
 				index++;
 				timer = setTimeout(typeWriter, typingSpeed);
 			} else {
+				window.removeEventListener('beforeprint', finishTypewriter);
 				timer = null;
 				typewriterFinish = null;
 			}
 		}
 
 		typewriterFinish = finishTypewriter;
+		window.addEventListener('beforeprint', finishTypewriter);
 		timer = setTimeout(typeWriter, 600);
 	}
 

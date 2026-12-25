@@ -100,8 +100,8 @@ jobs:
       - name: Check the HTML
         # html-validate is pinned to one version. The site has no Node
         # dependency tree of its own, so the tool is not added to a
-        # package.json. The rules that are enforced are the structural ones;
-        # the style preferences of the recommended preset are not.
+        # package.json. Rules are configured in .htmlvalidate.json
+        # (extending html-validate:recommended with self-closing void tags).
         run: npx --yes html-validate@9.7.1 "**/*.html"
 
       - name: Build and verify the dist package
