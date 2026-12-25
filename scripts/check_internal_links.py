@@ -136,9 +136,12 @@ def collect_targets(document):
     return parser.targets, parser.base
 
 
-CSS_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
+CSS_TOKEN_RE = re.compile(
+    r"\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'|/\*.*?\*/",
+    re.DOTALL,
+)
 CSS_URL_RE = re.compile(
-    r"url\(\s*(?:\"([^\"]*)\"|'([^']*)'|([^)'\"\s]+))\s*\)",
+    r"(?<![\w-])url\(\s*(?:\"([^\"]*)\"|'([^']*)'|([^)'\"\s]+))\s*\)",
     re.IGNORECASE,
 )
 
@@ -150,9 +153,17 @@ CSS_IMPORT_RE = re.compile(r"@import\s+(?:\"([^\"]*)\"|'([^']*)')", re.IGNORECAS
 CSS_STRING_RE = re.compile(r"\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'")
 
 
+def _strip_css_comments(stylesheet):
+    """Remove CSS comments while leaving comment-like text inside strings intact."""
+    return CSS_TOKEN_RE.sub(
+        lambda match: "" if match.group(0).startswith("/*") else match.group(0),
+        stylesheet,
+    )
+
+
 def collect_css_targets(stylesheet):
     """Return (url(...)/@import targets, None) of one CSS stylesheet."""
-    cleaned = CSS_COMMENT_RE.sub("", stylesheet)
+    cleaned = _strip_css_comments(stylesheet)
     # A url(...) that starts inside a string literal is text, not a
     # reference (e.g. content: "url(example.png)"); the quoted form
     # url("...") starts outside its string, so it is still collected.
@@ -170,6 +181,16 @@ def collect_css_targets(stylesheet):
     return targets, None
 
 
+def _manifest_list(data, key):
+    """Return data[key] if it is a list (or empty when absent/null)."""
+    value = data.get(key)
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise ValueError(f"manifest field '{key}' must be a JSON array")
+    return value
+
+
 def collect_manifest_targets(manifest_text):
     """Return (file targets, None) of one web app manifest."""
     data = json.loads(manifest_text)
@@ -178,18 +199,18 @@ def collect_manifest_targets(manifest_text):
     targets = []
     if isinstance(data.get("start_url"), str):
         targets.append(data["start_url"])
-    for icon in data.get("icons") or []:
+    for icon in _manifest_list(data, "icons"):
         if isinstance(icon, dict) and isinstance(icon.get("src"), str):
             targets.append(icon["src"])
-    for screenshot in data.get("screenshots") or []:
+    for screenshot in _manifest_list(data, "screenshots"):
         if isinstance(screenshot, dict) and isinstance(screenshot.get("src"), str):
             targets.append(screenshot["src"])
-    for shortcut in data.get("shortcuts") or []:
+    for shortcut in _manifest_list(data, "shortcuts"):
         if not isinstance(shortcut, dict):
             continue
         if isinstance(shortcut.get("url"), str):
             targets.append(shortcut["url"])
-        for icon in shortcut.get("icons") or []:
+        for icon in _manifest_list(shortcut, "icons"):
             if isinstance(icon, dict) and isinstance(icon.get("src"), str):
                 targets.append(icon["src"])
     return targets, None

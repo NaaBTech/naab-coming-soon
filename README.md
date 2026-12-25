@@ -25,7 +25,7 @@ This repository hosts the static coming soon page for NaaB Tech prior to the ful
 
 ## Deployment
 
-No build step is required. Requires Apache 2.4 or newer with `mod_rewrite`, `mod_headers`, `mod_expires`, `mod_deflate`, `mod_filter`, `mod_mime`, and `mod_dir` enabled, and `AllowOverride All` (or at least `FileInfo`, `Options` and `Indexes` — `DirectoryIndex` needs `Indexes` — which between them cover every directive in the shipped `.htaccess`) for the document root. Upload only the static web assets to your Apache document root:
+No build step is required. Requires Apache 2.4.10 or newer (for `Header ... "expr=..."`) with `mod_rewrite`, `mod_headers`, `mod_expires`, `mod_deflate`, `mod_filter`, `mod_mime`, and `mod_dir` enabled, and `AllowOverride All` (`ServerSignature` requires `All`; the remaining directives require `FileInfo`, `Options`, and `Indexes`, with `DirectoryIndex` and `mod_expires` needing `Indexes`) for the document root. Upload only the static web assets to your Apache document root:
 
 - `index.html`, `404.html`, `.htaccess`, `robots.txt`, `site.webmanifest`, `THIRD_PARTY_NOTICES.md`
 - `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`, `android-chrome-192x192.png`, `android-chrome-512x512.png`, `android-chrome-maskable-512x512.png`

@@ -45,7 +45,6 @@
 
 	--font-main: 'Vazirmatn', -apple-system, BlinkMacSystemFont, Tahoma, sans-serif;
 
-	--radius-sm: 8px;
 	--radius-full: 9999px;
 
 	--transition-fast: 200ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -328,6 +327,10 @@ p {
 	pointer-events: none;
 	user-select: none;
 	-webkit-user-select: none;
+}
+
+.typewriter-sizer .cursor {
+	animation: none;
 }
 
 .typewriter-sizer,

@@ -243,6 +243,7 @@
 				clearTimeout(timer);
 				timer = null;
 			}
+			window.removeEventListener('beforeprint', finishTypewriter);
 			typewriterFinish = null;
 			textElement.textContent = fullText;
 		}
@@ -253,12 +254,14 @@
 				index++;
 				timer = setTimeout(typeWriter, typingSpeed);
 			} else {
+				window.removeEventListener('beforeprint', finishTypewriter);
 				timer = null;
 				typewriterFinish = null;
 			}
 		}
 
 		typewriterFinish = finishTypewriter;
+		window.addEventListener('beforeprint', finishTypewriter);
 		timer = setTimeout(typeWriter, 600);
 	}
 
