@@ -10,8 +10,13 @@ Hidden files and folders inside the asset directories (``.env``, ``.git``,
 editor state, ...) are never copied, so a stray local file cannot be
 deployed by accident, and symbolic links are refused outright: a link
 inside an asset directory could otherwise deploy a file from outside the
-repository under an innocent name. ``dist/`` is a snapshot: re-run this
-script after any source change, or the folder silently goes stale.
+repository under an innocent name. Each asset directory also has an
+extension allowlist (``ALLOWED_EXTENSIONS``): a visible file of an
+unexpected type (``js/credentials.json``, ``css/config.php``, a ``.bak``
+backup) fails the build instead of being deployed, so adding a new kind
+of asset is a deliberate allowlist change. ``dist/`` is a snapshot:
+re-run this script after any source change, or the folder silently goes
+stale.
 
 Only the Python standard library is used.
 
@@ -44,6 +49,18 @@ ROOT_FILES = (
 )
 DIRECTORIES = ("css", "fonts", "img", "js")
 
+# The only file types each asset directory may deploy. Anything else
+# visible in those directories (a credentials file, a PHP config, an
+# editor backup, an archive) fails the build rather than shipping.
+ALLOWED_EXTENSIONS = {
+    "css": frozenset((".css",)),
+    "fonts": frozenset((".woff2", ".woff", ".ttf", ".otf")),
+    "img": frozenset(
+        (".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".ico")
+    ),
+    "js": frozenset((".js", ".mjs")),
+}
+
 # Local junk that must never deploy, matched case-insensitively because
 # Windows creates these names with varying case (Thumbs.db, THUMBS.DB, ...).
 JUNK_NAMES = frozenset(("thumbs.db", "desktop.ini", "ehthumbs.db"))
@@ -51,14 +68,16 @@ JUNK_SUFFIXES = ("~", ".swp", ".swo", ".pyc", ".pyo", ".orig", ".rej")
 
 
 def deployable_files(root):
-    """Return (deployable paths, symlink paths) relative to the site root.
+    """Return (deployable, symlink, unexpected) paths relative to the root.
 
     Symbolic links are reported separately instead of being followed:
     copying through a link would deploy whatever it points at, which may
-    live outside the repository.
+    live outside the repository. Visible files whose extension is not on
+    their directory's allowlist are reported as unexpected.
     """
     relatives = []
     symlinks = []
+    unexpected = []
     for rel in ROOT_FILES:
         if os.path.islink(os.path.join(root, rel)):
             symlinks.append(rel)
@@ -94,8 +113,11 @@ def deployable_files(root):
                 if os.path.islink(path):
                     symlinks.append(rel)
                     continue
+                if os.path.splitext(lowered)[1] not in ALLOWED_EXTENSIONS[directory]:
+                    unexpected.append(rel)
+                    continue
                 relatives.append(rel)
-    return relatives, symlinks
+    return relatives, symlinks, unexpected
 
 
 def remove_entry(path):
@@ -142,11 +164,20 @@ def main():
               file=sys.stderr)
         return 1
 
-    relatives, symlinks = deployable_files(root)
-    if symlinks:
-        print("refusing to deploy symbolic link(s):", file=sys.stderr)
-        for rel in symlinks:
-            print(f"  {rel}", file=sys.stderr)
+    relatives, symlinks, unexpected = deployable_files(root)
+    if symlinks or unexpected:
+        if symlinks:
+            print("refusing to deploy symbolic link(s):", file=sys.stderr)
+            for rel in symlinks:
+                print(f"  {rel}", file=sys.stderr)
+        if unexpected:
+            print(
+                "refusing to deploy file(s) of an unexpected type "
+                "(remove them, or extend ALLOWED_EXTENSIONS deliberately):",
+                file=sys.stderr,
+            )
+            for rel in unexpected:
+                print(f"  {rel}", file=sys.stderr)
         return 1
     # A missing asset directory yields no files from os.walk, and an empty
     # one yields none either, so check that every directory exists and
