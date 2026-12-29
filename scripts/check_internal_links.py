@@ -3,7 +3,8 @@
 
 Only references in HTML (`href`/`src`/`srcset` and friends, social-image
 `meta` content, honouring a `<base href>`), CSS (`url(...)` and string-form
-`@import`), and web app manifests (`start_url`, `icons[].src`,
+`@import`), SVG (`href`/`xlink:href`/`src` attributes and `url(...)` in
+embedded styles), and web app manifests (`start_url`, `icons[].src`,
 `screenshots[].src`, shortcut `url` and icons) that point inside the
 repository are checked. External links, anchors, mail addresses and other
 schemes are left alone, because they are not files in this repository and
@@ -181,6 +182,58 @@ def collect_css_targets(stylesheet):
     return targets, None
 
 
+SVG_LINK_ATTRIBUTES = frozenset(("href", "xlink:href", "src"))
+
+
+class SVGLinkParser(html.parser.HTMLParser):
+    """Collect link attributes, url(...) attribute values, and <style> URLs from SVG."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.targets = []
+        self._in_style = False
+
+    def handle_starttag(self, tag, attributes):
+        if tag == "style":
+            self._in_style = True
+        values = {}
+        for name, value in attributes:
+            if name not in values:
+                values[name] = value
+        for name, value in values.items():
+            if not value:
+                continue
+            if name in SVG_LINK_ATTRIBUTES:
+                self.targets.append(value)
+            elif "url(" in value.lower():
+                css_targets, _ = collect_css_targets(value)
+                self.targets.extend(css_targets)
+
+    def handle_endtag(self, tag):
+        if tag == "style":
+            self._in_style = False
+
+    def handle_data(self, data):
+        if self._in_style and "url(" in data.lower():
+            css_targets, _ = collect_css_targets(data)
+            self.targets.extend(css_targets)
+
+
+def collect_svg_targets(svg_text):
+    """Return (href/src/url targets, None) of one SVG document.
+
+    An SVG can reference sibling files (``<image href="...">``,
+    ``<use href="sprite.svg#id">``, ``style="fill: url(...)"``) that no
+    HTML or CSS scan would see. Fragment-only references
+    (``url(#gradient)``, ``href="#icon"``) are left to resolve(), which
+    skips them.
+    """
+    parser = SVGLinkParser()
+    parser.feed(svg_text)
+    parser.close()
+    return parser.targets, None
+
+
 def _manifest_list(data, key):
     """Return data[key] if it is a list (or empty when absent/null)."""
     value = data.get(key)
@@ -322,6 +375,8 @@ def main():
                 targets_fn = collect_targets
             elif lowered.endswith(".css"):
                 targets_fn = collect_css_targets
+            elif lowered.endswith(".svg"):
+                targets_fn = collect_svg_targets
             elif lowered.endswith(".webmanifest"):
                 targets_fn = collect_manifest_targets
             else:
@@ -349,12 +404,52 @@ def main():
                 if status == BROKEN:
                     report(f"{relative}: {target}")
 
+    # Org consistency (NaaBTech standard), checked only at the repository
+    # root (identified by the README badge slug; a dist/ deploy root has no
+    # README and is exempt): org footer/governance links in README and the
+    # LF hygiene files must stay present, so they cannot drift silently.
+    readme = os.path.join(root, "README.md")
+    if os.path.isfile(readme):
+        try:
+            with open(readme, encoding="utf-8-sig") as handle:
+                readme_text = handle.read()
+        except (OSError, UnicodeDecodeError) as error:
+            report(f"README.md: could not read as UTF-8 ({error})")
+            readme_text = ""
+        if "naab-coming-soon" in readme_text:
+            for needle in (
+                "Part of [NaaB Tech](https://github.com/NaaBTech)",
+                "https://github.com/NaaBTech/.github/blob/main/CONTRIBUTING.md",
+                "https://github.com/NaaBTech/.github/blob/main/SECURITY.md",
+                "[LICENSE](LICENSE)",
+                "[CHANGELOG.md](CHANGELOG.md)",
+            ):
+                if needle not in readme_text:
+                    report(f"README.md: org consistency element missing: {needle}")
+            for name, needle in (
+                (".editorconfig", "end_of_line = lf"),
+                (".gitattributes", "text=auto eol=lf"),
+                ("CHANGELOG.md", "## [Unreleased]"),
+            ):
+                path = os.path.join(root, name)
+                if not os.path.isfile(path):
+                    report(f"{name}: missing org hygiene file")
+                else:
+                    try:
+                        with open(path, encoding="utf-8-sig") as handle:
+                            content = handle.read()
+                    except (OSError, UnicodeDecodeError) as error:
+                        report(f"{name}: could not read as UTF-8 ({error})")
+                    else:
+                        if needle not in content:
+                            report(f"{name}: org hygiene rule missing: {needle}")
+
     print(f"checked {checked} internal link(s) in {documents} document(s)")
     if documents == 0:
-        print(f"no HTML, CSS or manifest documents found under {root}", file=sys.stderr)
+        print(f"no HTML, CSS, SVG or manifest documents found under {root}", file=sys.stderr)
         return 1
     if problems:
-        print(f"\n{len(problems)} internal link(s) do not resolve:")
+        print(f"\n{len(problems)} issue(s) found:")
         for problem in problems:
             print(f"  {problem}")
         return 1

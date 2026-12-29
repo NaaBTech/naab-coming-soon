@@ -27,4 +27,5 @@ jobs:
       pull-requests: write
       checks: read
     uses: NaaBTech/.github/.github/workflows/reusable-auto-merge.yml@8e17d76864da17c8aab885d95f6cd80323c03a1e  # main
-    secrets: inherit
+    secrets:
+      AUTO_MERGE_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN }}

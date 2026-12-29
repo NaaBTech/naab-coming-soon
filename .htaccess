@@ -18,8 +18,22 @@ AddDefaultCharset UTF-8
 	RewriteBase /
 
 	# This is a read-only static site: allow only safe read/preflight methods.
+	# TRACE is the exception this cannot cover: Apache's core answers it
+	# (echoing the request headers) before .htaccess rules run, so the
+	# virtual host must also set "TraceEnable Off" (see README).
 	RewriteCond %{REQUEST_METHOD} !^(?:GET|HEAD|OPTIONS)$ [NC]
 	RewriteRule ^ - [R=405,L]
+
+	# No script, backup, or config file is part of this site. Deny those
+	# extensions outright so a stray upload or editor backup in the
+	# document root is never served or executed (mod_php would run a
+	# .php file despite -ExecCGI). THIRD_PARTY_NOTICES.md stays public.
+	RewriteRule (?:\.(?:php\d*|phtml|phar|cgi|pl|asp|aspx|jsp|jspx|shtml|bak|old|orig|save|sql|log|tmp|dist|inc|ini|conf)|~)$ - [F,NC]
+
+	# Repository-only paths, denied in case the document root is ever
+	# pointed at the repository instead of the dist/ contents.
+	RewriteRule ^(?:scripts|docs|dist)(?:/|$) - [F,NC]
+	RewriteRule ^(?:README\.md|CHANGELOG\.md|LICENSE)$ - [F,NC]
 
 	# Reject encoded null bytes and CRLF sequences in the request line or query.
 	RewriteCond %{THE_REQUEST} (%00|%0d|%0a) [NC,OR]

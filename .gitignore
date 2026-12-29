@@ -1,9 +1,15 @@
 # Build / host distribution output
 dist/
 
+# Manual-apply packages for files that cannot be written to the PC
+# directly; extract over the project root, then delete both.
+*-manual-*.zip
+README-APPLY.txt
+
 # Local tooling installs (validation commands use npx, but a local
 # npm install for the linters should never be committed)
 node_modules/
+.venv/
 
 # Python bytecode
 __pycache__/
@@ -28,6 +34,7 @@ ehthumbs.db
 # environment files; ignore them all so local values are never committed.
 .env
 .env.*
+!.env.example
 # Private keys and local credential files.
 *.pem
 *.key

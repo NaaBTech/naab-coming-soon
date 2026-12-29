@@ -41,9 +41,11 @@ python scripts/build_dist.py
 
 Files are copied verbatim — there is no minification step — and Apache compresses text assets in transit via `mod_deflate`.
 
+Set `TraceEnable Off` in the virtual host (or server) configuration: Apache's core answers `TRACE` requests by echoing the request headers before any `.htaccess` rule runs, so the method allowlist in `.htaccess` cannot block it — only the virtual-host setting can. `ServerTokens Prod` in the same place likewise keeps the Apache version out of response headers, which `.htaccess` cannot control either.
+
 Upload the contents of `dist/` into the document root itself. Do not point the virtual host's `DocumentRoot` at a subfolder while a copy of this `.htaccess` also sits in a parent folder where overrides are disabled: Apache merges parent `.htaccess` files during the directory walk and rejects `<IfModule>` sections parsed in that context, which turns every response into a 500.
 
-Do not upload repository-only files (`.github/`, `docs/`, `scripts/`, `README.md`, `LICENSE`, or tool configs).
+Do not upload repository-only files (`.github/`, `docs/`, `scripts/`, `README.md`, `CHANGELOG.md`, `LICENSE`, or tool configs).
 
 ## Local Validation
 
@@ -51,9 +53,12 @@ Before pushing changes, run the validation checks:
 
 ```bash
 node --check js/script.js
+node --check js/particles.min.js
 python scripts/check_internal_links.py .
 npx --yes html-validate@9.7.1 "**/*.html"
 npx --yes markdownlint-cli@0.50.1 "**/*.md"
+python scripts/build_dist.py
+python scripts/check_internal_links.py dist
 ```
 
 ## Governance
@@ -68,3 +73,7 @@ This project inherits the organization-wide community health defaults from [NaaB
 ## License
 
 This project is licensed under the GNU Affero General Public License v3.0 (GNU AGPLv3). See [LICENSE](LICENSE) for details. Third-party components (`particles.js`, the Vazirmatn fonts, and the Feather social icons) keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+---
+
+Part of [NaaB Tech](https://github.com/NaaBTech). Licensed under [AGPL-3.0](LICENSE); see [CHANGELOG.md](CHANGELOG.md) for notable changes.
