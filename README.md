@@ -9,6 +9,15 @@
 
 The official landing and coming soon page for [NaaB Tech](https://naabtech.ir).
 
+> **Status: Maintenance.** This page holds the domain until the full NaaB Tech site
+> launches; it is kept secure and working, not actively developed.
+> **Start here:** [Deployment](#deployment) · live products:
+> [NaaB Tools](https://naabtools.ir) ·
+> [NaaB Gate](https://github.com/NaaBTech/naab-gate) ·
+> [NaaB SysCheck](https://github.com/NaaBTech/naab-syscheck) ·
+> [NaaB Security Checklist](https://github.com/NaaBTech/naab-security-checklist) ·
+> [NaaB Smurf](https://github.com/NaaBTech/naab-smurf)
+
 ## Overview
 
 This repository hosts the static coming soon page for NaaB Tech prior to the full corporate portal release. It provides a lightweight, accessible, RTL-ready presentation with official social channels and Apache security hardening.
@@ -21,7 +30,7 @@ This repository hosts the static coming soon page for NaaB Tech prior to the ful
 
 - **HTML5 & CSS3**: Responsive layout, local `Vazirmatn` WOFF2 typography, reduced-motion support, and `<noscript>` fallback.
 - **Vanilla JavaScript**: Lightweight particle network animation (`particles.min.js`), accessible typewriter effect, and Persian Solar Hijri copyright year.
-- **Apache Web Server**: `.htaccess` configuration with request filtering, HTTPS redirect, CSP, HSTS, compression, and asset caching.
+- **Apache Web Server**: `.htaccess` configuration with request filtering, HTTPS redirect, CSP, strong HSTS (`max-age=31536000; includeSubDomains`, no preload, HTTPS responses only), compression, and asset caching.
 
 ## Deployment
 
@@ -42,6 +51,8 @@ python scripts/build_dist.py
 Files are copied verbatim — there is no minification step — and Apache compresses text assets in transit via `mod_deflate`.
 
 Set `TraceEnable Off` in the virtual host (or server) configuration: Apache's core answers `TRACE` requests by echoing the request headers before any `.htaccess` rule runs, so the method allowlist in `.htaccess` cannot block it — only the virtual-host setting can. `ServerTokens Prod` in the same place likewise keeps the Apache version out of response headers, which `.htaccess` cannot control either.
+
+**Strong HSTS — audit subdomains before deploying.** The `.htaccess` sends `Strict-Transport-Security: max-age=31536000; includeSubDomains` (deliberately no `preload`) and only on HTTPS responses. Deploy it only after auditing every subdomain of the host for working HTTPS (a valid certificate and no HTTP-only service): once a browser stores this policy it refuses plain HTTP for the host and all of its subdomains for a year, so an HTTP-only subdomain would break for its visitors until the policy expires. Behind a TLS-terminating proxy the header also relies on the `X-Forwarded-Proto` trust note in `.htaccess` — only deploy behind a proxy that overwrites that header.
 
 Upload the contents of `dist/` into the document root itself. Do not point the virtual host's `DocumentRoot` at a subfolder while a copy of this `.htaccess` also sits in a parent folder where overrides are disabled: Apache merges parent `.htaccess` files during the directory walk and rejects `<IfModule>` sections parsed in that context, which turns every response into a 500.
 
@@ -67,7 +78,7 @@ This project inherits the organization-wide community health defaults from [NaaB
 
 - [Code of Conduct](https://github.com/NaaBTech/.github/blob/main/CODE_OF_CONDUCT.md)
 - [Contributing Guidelines](https://github.com/NaaBTech/.github/blob/main/CONTRIBUTING.md)
-- [Security Policy](https://github.com/NaaBTech/.github/blob/main/SECURITY.md)
+- [Security Policy](https://github.com/NaaBTech/.github/blob/main/SECURITY.md) — security reports: [security@naabtech.ir](mailto:security@naabtech.ir)
 - [Support](https://github.com/NaaBTech/.github/blob/main/SUPPORT.md)
 
 ## License

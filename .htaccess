@@ -87,6 +87,11 @@ AddDefaultCharset UTF-8
 	Header always set Referrer-Policy "strict-origin-when-cross-origin"
 	Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=(), browsing-topics=()"
 	Header always set Content-Security-Policy "default-src 'self'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'none'; object-src 'none'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+	# Strong HSTS, HTTPS responses only: one year, subdomains included,
+	# deliberately no preload. Deploy only after auditing every subdomain
+	# for working HTTPS (see README "Deployment"): once a browser stores
+	# this policy it refuses plain HTTP for the host and all subdomains
+	# for a year, so an HTTP-only subdomain would break for its visitors.
 	Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" "expr=%{HTTPS} == 'on' || tolower(req_novary('X-Forwarded-Proto')) == 'https'"
 	Header always set Allow "GET, HEAD, OPTIONS" "expr=%{REQUEST_STATUS} == 405"
 	Header always set X-Robots-Tag "noindex, follow"
