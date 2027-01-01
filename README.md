@@ -83,7 +83,7 @@ This project inherits the organization-wide community health defaults from [NaaB
 
 ## License
 
-This project is licensed under the GNU Affero General Public License v3.0 (GNU AGPLv3). See [LICENSE](LICENSE) for details. Third-party components (`particles.js`, the Vazirmatn fonts, and the Feather social icons) keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+This project is licensed under the GNU Affero General Public License v3.0 (GNU AGPLv3). See [LICENSE](LICENSE) for details. NaaB Tech brand marks and logo SVGs (`img/logo.svg`) remain proprietary and reserved (see the organization [`TRADEMARK.md`](https://github.com/NaaBTech/.github/blob/main/TRADEMARK.md)); they are not relicensed under AGPL-3.0. Third-party components (`particles.js`, the Vazirmatn fonts, and the Feather social icons) keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ---
 

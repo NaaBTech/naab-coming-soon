@@ -1,8 +1,8 @@
-# VERSION at the repository root is the source of truth for the release
-# version and tag. Release Drafter only drafts notes; set the draft name
-# and tag to v<VERSION> before publishing. Do not let labels resolve it.
-name-template: 'Next release — set from VERSION'
-tag-template: 'v0.0.0-set-from-VERSION'
+# This maintenance site has no `VERSION` file at the repository root.
+# Release Drafter only drafts notes; set the draft name and tag
+# manually before publishing rather than letting labels resolve it.
+name-template: 'Next release — set manually'
+tag-template: 'v0.0.0-set-manually'
 categories:
   - title: '🚀 Features & Improvements'
     when:
@@ -25,7 +25,10 @@ categories:
   - title: '📦 Dependencies & Tooling'
     when:
       label: 'dependencies'
-change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE) $CHANGE_AUTHORS'
+# No change-template: omitting it uses the built-in default, which works
+# on both Release Drafter v7.11.0 (currently pinned via dbc9c068) and v8.
+# Bumping to Release Drafter v8 happens after the newer `.github` commit
+# is pushed and pinned in `.github/workflows/release-drafter.yml`.
 change-title-escapes: '\<*_&'
 template: |
   ## What's Changed
