@@ -10,6 +10,10 @@ repository are checked. External links, anchors, mail addresses and other
 schemes are left alone, because they are not files in this repository and
 checking them would depend on the network.
 
+The ``.htaccess`` at the checked root (repository root and ``dist/``
+deploy root alike) must also carry the project's strong HSTS policy in
+its exact chosen form; see the check in ``main()``.
+
 Existence is checked case-sensitively even on case-insensitive filesystems
 (Windows, default macOS): the site is served by Apache on Linux, where
 `CSS/Style.css` does not resolve to `css/style.css`, so a link that only
@@ -404,6 +408,42 @@ def main():
                 if status == BROKEN:
                     report(f"{relative}: {target}")
 
+    # Strong HSTS (NaaBTech decision), checked at both the repository
+    # root and a dist/ deploy root (both ship .htaccess): exactly one
+    # Strict-Transport-Security directive, in the exact chosen form --
+    # max-age one year, includeSubDomains, no preload, and the expr=
+    # condition that limits it to HTTPS responses. Any drift (a weaker
+    # max-age, a dropped includeSubDomains, an added preload, a missing
+    # HTTPS condition, a second directive, a missing .htaccess) fails
+    # here instead of shipping silently.
+    expected_hsts = (
+        "Header always set Strict-Transport-Security "
+        "\"max-age=31536000; includeSubDomains\" "
+        "\"expr=%{HTTPS} == 'on' || "
+        "tolower(req_novary('X-Forwarded-Proto')) == 'https'\""
+    )
+    htaccess = os.path.join(root, ".htaccess")
+    if not os.path.isfile(htaccess):
+        report(".htaccess: missing; strong HSTS cannot be verified")
+    else:
+        try:
+            with open(htaccess, encoding="utf-8-sig") as handle:
+                htaccess_text = handle.read()
+        except (OSError, UnicodeDecodeError) as error:
+            report(f".htaccess: could not read as UTF-8 ({error})")
+        else:
+            hsts_lines = [
+                line.strip()
+                for line in htaccess_text.splitlines()
+                if "Strict-Transport-Security" in line
+                and not line.strip().startswith("#")
+            ]
+            if hsts_lines != [expected_hsts]:
+                report(
+                    ".htaccess: Strict-Transport-Security must appear "
+                    f"exactly once, as: {expected_hsts}"
+                )
+
     # Org consistency (NaaBTech standard), checked only at the repository
     # root (identified by the README badge slug; a dist/ deploy root has no
     # README and is exempt): org footer/governance links in README and the
@@ -423,6 +463,8 @@ def main():
                 "https://github.com/NaaBTech/.github/blob/main/SECURITY.md",
                 "[LICENSE](LICENSE)",
                 "[CHANGELOG.md](CHANGELOG.md)",
+                "max-age=31536000; includeSubDomains",
+                "auditing every subdomain",
             ):
                 if needle not in readme_text:
                     report(f"README.md: org consistency element missing: {needle}")
