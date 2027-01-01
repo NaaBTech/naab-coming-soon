@@ -15,8 +15,7 @@ The official landing and coming soon page for [NaaB Tech](https://naabtech.ir).
 > [NaaB Tools](https://naabtools.ir) ·
 > [NaaB Gate](https://github.com/NaaBTech/naab-gate) ·
 > [NaaB SysCheck](https://github.com/NaaBTech/naab-syscheck) ·
-> [NaaB Security Checklist](https://github.com/NaaBTech/naab-security-checklist) ·
-> [NaaB Smurf](https://github.com/NaaBTech/naab-smurf)
+> [NaaB Security Checklist](https://github.com/NaaBTech/naab-security-checklist)
 
 ## Overview
 
